@@ -14,7 +14,9 @@ public class UserSessionBean implements UserService {
 
     @Override
     public User getUserByUsername(String username) {
-        return null;
+        return em.createNamedQuery("User.findByUsername", User.class)
+                .setParameter("username", username)
+                .getSingleResult();
     }
 
     @Override
@@ -38,7 +40,12 @@ public class UserSessionBean implements UserService {
     }
 
     @Override
-    public void validateUser(String username, String password) {
+    public boolean validateUser(String username, String password) {
+        User user = em.createNamedQuery("User.findByUsernameAndPassword", User.class)
+                .setParameter("username", username)
+                .setParameter("password", password)
+                .getSingleResult();
 
+        return user != null;
     }
 }

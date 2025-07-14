@@ -6,6 +6,10 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "users")
+@NamedQueries({
+        @NamedQuery(name = "User.findByUsername", query = "SELECT u FROM User u WHERE u.username = :username"),
+        @NamedQuery(name = "User.findByUsernameAndPassword", query = "SELECT u FROM User u WHERE u.username = :username AND u.password = :password"),
+})
 public class User implements Serializable {
 
     @Id
@@ -20,7 +24,7 @@ public class User implements Serializable {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private UserRole userType = UserRole.CUSTOMER;
+    private UserRole userRole = UserRole.CUSTOMER;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -58,12 +62,12 @@ public class User implements Serializable {
         this.password = password;
     }
 
-    public UserRole getUserType() {
-        return userType;
+    public UserRole getUserRole() {
+        return userRole;
     }
 
-    public void setUserType(UserRole userType) {
-        this.userType = userType;
+    public void setUserRole(UserRole userType) {
+        this.userRole = userType;
     }
 
     public UserStatus getUserStatus() {

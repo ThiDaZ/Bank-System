@@ -8,6 +8,6 @@ public interface UserService {
     void addUser(User user);
     void updateUser(User user);
     void deleteUser(Long id);
-    void validateUser(String username, String password);
+    boolean validateUser(String username, String password);
 
 }
