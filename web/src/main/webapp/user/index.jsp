@@ -113,7 +113,7 @@
                                     <p class="mt-1 text-sm text-[var(--text-secondary)]">Check balance and details.</p>
                                 </div>
                                 <a class="flex items-center text-sm font-semibold text-[var(--secondary-color)] hover:opacity-80 transition-opacity"
-                                   href="#">
+                                   href="${pageContext.request.contextPath}/user/account.jsp">
                                     <i class="material-icons text-xl">arrow_forward</i>
                                 </a>
                             </div>
