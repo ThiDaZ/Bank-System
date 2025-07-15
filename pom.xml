@@ -13,6 +13,7 @@
         <module>core</module>
         <module>ear</module>
         <module>auth</module>
+        <module>account</module>
     </modules>
 
     <properties>
