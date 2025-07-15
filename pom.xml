@@ -15,6 +15,7 @@
         <module>auth</module>
         <module>account</module>
         <module>customer</module>
+        <module>transaction</module>
     </modules>
 
     <properties>

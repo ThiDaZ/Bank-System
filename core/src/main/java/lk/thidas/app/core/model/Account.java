@@ -3,12 +3,13 @@ package lk.thidas.app.core.model;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
 @Table(name = "accounts")
 @NamedQueries({
-        @NamedQuery(name = "Account.findByAccountNumber", query = "SELECT a FROM Account a WHERE a.accountNumber = :accountNumber"),
+        @NamedQuery(name = "Account.findByAccountNum", query = "SELECT a FROM Account a WHERE a.accountNumber = :accountNumber"),
         @NamedQuery(name = "Account.findByCustomerId", query = "SELECT a FROM Account a WHERE a.customer.id = :customerId"),
         @NamedQuery(name = "Account.findAll", query = "SELECT a FROM Account a"),
         @NamedQuery(name = "Account.changeStatus" , query = "UPDATE Account a SET a.accountStatus = :accountStatus WHERE a.id = :accountId"),
@@ -27,7 +28,7 @@ public class Account implements Serializable {
     private Customer customer;
 
     private double balance;
-    private Date createdAt;
+    private LocalDateTime createdAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -68,11 +69,11 @@ public class Account implements Serializable {
         this.balance = balance;
     }
 
-    public Date getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Date createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 

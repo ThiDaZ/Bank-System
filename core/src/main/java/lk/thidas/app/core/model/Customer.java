@@ -3,8 +3,7 @@ package lk.thidas.app.core.model;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
-import java.util.Date;
-
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "customers")
@@ -27,7 +26,7 @@ public class Customer implements Serializable {
     private String phoneNumber;
     private String address;
     @Column(nullable = false)
-    private Date createdAt;
+    private LocalDateTime createdAt;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
@@ -83,11 +82,11 @@ public class Customer implements Serializable {
         this.address = address;
     }
 
-    public Date getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Date createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
