@@ -19,10 +19,10 @@ public class AppIdentityStore implements IdentityStore {
 
     @Override
     public CredentialValidationResult validate(Credential credential) {
-        if(credential instanceof UsernamePasswordCredential){
+        if (credential instanceof UsernamePasswordCredential) {
             UsernamePasswordCredential upc = (UsernamePasswordCredential) credential;
 
-            if(userService.validateUser(upc.getCaller(), upc.getPasswordAsString())){
+            if (userService.validateUser(upc.getCaller(), upc.getPasswordAsString())) {
                 User user = userService.getUserByUsername(upc.getCaller());
                 return new CredentialValidationResult(user.getUsername(), Set.of(user.getUserRole().name()));
             }
