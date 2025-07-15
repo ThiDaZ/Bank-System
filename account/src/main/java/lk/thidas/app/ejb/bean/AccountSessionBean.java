@@ -35,7 +35,6 @@ public class AccountSessionBean implements AccountService {
         }
     }
 
-
     @Override
     public Account getAccountByCustomerID(Long customerId) {
         try{

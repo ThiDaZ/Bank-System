@@ -20,21 +20,28 @@ public class Transfer extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+
         String fromAccount = req.getParameter("fromAccount");
         String toAccount = req.getParameter("toAccount");
         double amount = Double.parseDouble(req.getParameter("amount"));
 
+        System.out.println("From Account: " + fromAccount);
+        System.out.println("To Account: " + toAccount);
+        System.out.println("Amount: " + amount);
+
         try {
             transactionService.transferMoney(fromAccount, toAccount, amount);
             System.out.println("Transaction Completed");
-
-            resp.sendRedirect(req.getContextPath() + "user/index.jsp");
-        } catch (AccountNotFoundException | InsufficientFundsException e) {
-            System.out.println("SERVLET EXCEPTION:");
+            resp.sendRedirect(req.getContextPath() + "/user/transaction-success.jsp");
+        } catch (AccountNotFoundException e) {
             System.out.println(e.getMessage());
+            throw new AccountNotFoundException("Invalid account number or insufficient funds");
+        } catch (InsufficientFundsException e) {
+            System.out.println(e.getMessage());
+            throw new InsufficientFundsException("Invalid account number or insufficient funds");
         } catch (Exception e) {
             System.out.println(e.getMessage());
-//            resp.sendRedirect(req.getContextPath()+"/index.jsp");
+            resp.sendRedirect(req.getContextPath() + "user/index.jsp");
         }
     }
 }

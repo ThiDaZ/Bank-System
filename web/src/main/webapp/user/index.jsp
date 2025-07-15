@@ -96,7 +96,7 @@
                         <h3 class="text-base font-medium text-[var(--text-secondary)]">Current Account Balance</h3>
                         <p class="mt-2 text-4xl font-extrabold text-[var(--primary-color)]">
                             <fmt:formatNumber value="${account.balance}" type="currency" currencySymbol="Rs."
-                                              minFractionDigits="2" maxFractionDigits="2" />
+                                              minFractionDigits="2" maxFractionDigits="2"/>
                         </p>
                         <p class="mt-4 text-sm text-[var(--text-secondary)]">Available Balance as of today</p>
                     </div>
@@ -146,9 +146,12 @@
                                 </h4>
                                 <p class="mt-1 text-sm text-[var(--text-secondary)]">Send money instantly to saved
                                     beneficiaries.</p>
-                                <button class="mt-3 w-full rounded-md bg-[var(--primary-color)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[var(--primary-color)]/90 focus:outline-none focus:ring-2 focus:ring-[var(--secondary-color)] focus:ring-offset-2">
-                                    Send Money
-                                </button>
+                                <a href="${pageContext.request.contextPath}/user/transfer.jsp">
+                                    <button class="mt-3 w-full rounded-md bg-[var(--primary-color)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[var(--primary-color)]/90 focus:outline-none focus:ring-2 focus:ring-[var(--secondary-color)] focus:ring-offset-2">
+                                        Send Money
+                                    </button>
+                                </a>
+
                             </div>
                             <div class="border-t border-[var(--border-color)] my-4"></div>
                             <div>
