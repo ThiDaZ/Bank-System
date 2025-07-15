@@ -44,6 +44,12 @@
             <version>1.0</version>
             <type>ejb</type>
         </dependency>
+        <dependency>
+            <groupId>lk.thidas.app</groupId>
+            <artifactId>customer</artifactId>
+            <version>1.0</version>
+            <type>ejb</type>
+        </dependency>
     </dependencies>
 
     <build>
@@ -71,6 +77,11 @@
                             <groupId>lk.thidas.app</groupId>
                             <artifactId>account</artifactId>
                             <bundleFileName>account-module.jar</bundleFileName>
+                        </ejbModule>
+                        <ejbModule>
+                            <groupId>lk.thidas.app</groupId>
+                            <artifactId>customer</artifactId>
+                            <bundleFileName>customer-module.jar</bundleFileName>
                         </ejbModule>
                     </modules>
                 </configuration>

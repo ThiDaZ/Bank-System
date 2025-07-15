@@ -7,6 +7,12 @@ import java.util.Date;
 
 @Entity
 @Table(name = "accounts")
+@NamedQueries({
+        @NamedQuery(name = "Account.findByAccountNumber", query = "SELECT a FROM Account a WHERE a.accountNumber = :accountNumber"),
+        @NamedQuery(name = "Account.findByCustomerId", query = "SELECT a FROM Account a WHERE a.customer.id = :customerId"),
+        @NamedQuery(name = "Account.findAll", query = "SELECT a FROM Account a"),
+        @NamedQuery(name = "Account.changeStatus" , query = "UPDATE Account a SET a.accountStatus = :accountStatus WHERE a.id = :accountId"),
+})
 public class Account implements Serializable {
 
     @Id

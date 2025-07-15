@@ -8,6 +8,11 @@ import java.util.Date;
 
 @Entity
 @Table(name = "customers")
+@NamedQueries({
+        @NamedQuery(name = "Customer.findByCustomerId", query = "SELECT c FROM Customer c WHERE c.id = :customerId"),
+        @NamedQuery(name = "Customer.findAll", query = "SELECT c FROM Customer c"),
+        @NamedQuery(name = "Customer.findByUsername", query = "SELECT c FROM Customer c WHERE c.user.username = :username")
+})
 public class Customer implements Serializable {
 
     @Id

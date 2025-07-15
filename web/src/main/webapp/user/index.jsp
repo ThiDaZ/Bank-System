@@ -1,4 +1,10 @@
-<%--
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ page import="javax.naming.NamingException" %>
+<%@ page import="javax.naming.InitialContext" %>
+<%@ page import="lk.thidas.app.core.service.CustomerService" %>
+<%@ page import="lk.thidas.app.core.model.Customer" %>
+<%@ page import="lk.thidas.app.core.service.AccountService" %>
+<%@ page import="lk.thidas.app.core.model.Account" %><%--
   Created by IntelliJ IDEA.
   User: thidas
   Date: 10/07/2025
@@ -7,15 +13,12 @@
 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
-<%--<h2>Hello, ${pageContext.request.userPrincipal.name}</h2>--%>
-<%--<a href="${pageContext.request.contextPath}/logout">Logout</a>--%>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>BankPro Dashboard</title>
+    <title>Core Bank Dashboard</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap"
@@ -58,47 +61,43 @@
     </style>
 </head>
 <body>
+
+<%
+    try {
+        String username = request.getUserPrincipal().getName();
+        InitialContext ic = new InitialContext();
+        CustomerService customerService = (CustomerService) ic.lookup("lk.thidas.app.core.service.CustomerService");
+        Customer customer = customerService.getCustomerByUsername(username);
+        pageContext.setAttribute("customer", customer);
+
+        AccountService accountService = (AccountService) ic.lookup("lk.thidas.app.core.service.AccountService");
+        Account account = accountService.getAccountByCustomerID(customer.getId());
+        pageContext.setAttribute("account", account);
+
+
+    } catch (NamingException e) {
+        throw new RuntimeException(e);
+    }
+%>
+
 <div class="flex min-h-screen flex-col text-[var(--text-primary)]">
-    <header class="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-[var(--border-color)] bg-[var(--card-background)] px-4 sm:px-6 lg:px-8 shadow-sm">
-        <div class="flex items-center gap-4">
-            <img src="../assets/images/bank-logo.png" alt="bank-Logo" class="h-8 w-auto">
-            <h1 class="text-xl font-bold text-[var(--primary-color)]">Core Bank</h1>
-        </div>
-        <div class="flex items-center gap-6">
-            <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
-                <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
-                   href="${pageContext.request.contextPath}/user/index.jsp">Dashboard</a>
-                <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
-                   href="#">Transactions</a>
-                <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
-                   href="#">Reports</a>
-            </nav>
-            <div class="flex items-center gap-4">
-                <a href="${pageContext.request.contextPath}/logout">
-                    <button class="flex items-center gap-2 rounded-md border border-[var(--border-color)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-gray-100 hover:text-[var(--primary-color)]">
-                        <i class="material-icons !text-xl">logout</i>
-                        <span>Logout</span>
-                    </button>
-                </a>
-                <button>
-                    <div class="h-10 w-10 rounded-full bg-cover bg-center"
-                         style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDeu_UxwUppi5fpWRYVmYbPCrWPHLlGc-J9joRviatDJmaXTCj4vD-SgtLJYSLYQmTU9xIrcDhyeTdtCGN4Cp_rH6_deZnntFqIZvYRPKLom_rulVhRzTQyZZS0N8CDt87LIbHtGYjgKOE3s7vhZCcopATQFGO94GtUzvchhZkOBYtJQYdG9dl1kNVDdZsfcxRlOj3TL79fM-3Z6hMnEsQsY9LBlfcmMqS_kVOOo8Oaz6RKR5BFqMNJLCX3WcREEYymjl-Jh5oHbrw");'></div>
-                </button>
-            </div>
-        </div>
-    </header>
+    <%@include file="../components/userNavigation.jsp" %>
     <main class="flex-grow bg-[var(--background-color)] p-4 sm:p-6 lg:p-8">
         <div class="mx-auto max-w-7xl">
             <div class="mb-8">
                 <h2 class="text-3xl font-bold text-[var(--text-primary)]">Customer Dashboard</h2>
                 <p class="mt-1 text-lg text-[var(--text-secondary)]">Welcome back, <span
-                        class="font-semibold text-[var(--secondary-color)]">${pageContext.request.userPrincipal.name}</span>!</p>
+                        class="font-semibold text-[var(--secondary-color)]">${customer.firstName} ${customer.lastName}</span>!
+                </p>
             </div>
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
                 <div class="lg:col-span-2 space-y-8">
                     <div class="flex flex-col justify-center rounded-lg bg-[var(--card-background)] p-6 shadow-md">
                         <h3 class="text-base font-medium text-[var(--text-secondary)]">Current Account Balance</h3>
-                        <p class="mt-2 text-4xl font-extrabold text-[var(--primary-color)]">$12,345.67</p>
+                        <p class="mt-2 text-4xl font-extrabold text-[var(--primary-color)]">
+                            <fmt:formatNumber value="${account.balance}" type="currency" currencySymbol="Rs."
+                                              minFractionDigits="2" maxFractionDigits="2" />
+                        </p>
                         <p class="mt-4 text-sm text-[var(--text-secondary)]">Available Balance as of today</p>
                     </div>
                     <div class="rounded-lg bg-[var(--card-background)] p-6 shadow-md">
