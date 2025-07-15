@@ -27,8 +27,10 @@ public class Test extends HttpServlet {
         customerService.getAllCustomer();
 
         Customer customer = customerService.getCustomerByUsername("Bobby");
-        System.out.println("Customer Full Name:" + customer.getFirstName() + " " + customer.getLastName());
+        double interestRate = accountService.getInterestRate();
 
+        System.out.println("Customer Full Name:" + customer.getFirstName() + " " + customer.getLastName());
+        System.out.println("Interest Rate: " + interestRate);
 
 //        accountService.getAccountById()
 

@@ -81,7 +81,7 @@
         AccountService accountService = (AccountService) ic.lookup("lk.thidas.app.core.service.AccountService");
         Account account = accountService.getAccountByCustomerID(customer.getId());
         request.setAttribute("account", account);
-
+        request.setAttribute("rate", accountService.getInterestRate());
 
     } catch (NamingException e) {
         throw new RuntimeException(e);
@@ -157,7 +157,7 @@
                         </div>
                         <div class="sm:col-span-1">
                             <dt class="text-sm font-medium text-gray-500">Interest Rate</dt>
-                            <dd class="mt-1 text-base font-semibold text-[var(--text-color)]">1.25% APY</dd>
+                            <dd class="mt-1 text-base font-semibold text-[var(--text-color)]">${rate}% APY</dd>
                         </div>
                         <div class="sm:col-span-1">
                             <dt class="text-sm font-medium text-gray-500">Interest Earned (YTD)</dt>

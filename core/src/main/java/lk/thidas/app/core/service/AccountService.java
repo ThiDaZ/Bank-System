@@ -13,5 +13,6 @@ public interface AccountService {
     void createAccount(Account account);
     void updateAccount(Account account);
     void changeStatusAccount(Long id, String accountStatus);
+    double getInterestRate();
 
 }

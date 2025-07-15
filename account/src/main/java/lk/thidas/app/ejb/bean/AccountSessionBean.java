@@ -4,7 +4,8 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.model.Account;
-import lk.thidas.app.core.model.User;
+import lk.thidas.app.core.model.InterestRates;
+import lk.thidas.app.core.model.InterestType;
 import lk.thidas.app.core.service.AccountService;
 
 import java.util.List;
@@ -29,7 +30,6 @@ public class AccountSessionBean implements AccountService {
 
     }
 
-
     @Override
     public List<Account> getAllAccount() {
         return em.createNamedQuery("Account.findAll", Account.class).getResultList();
@@ -48,5 +48,12 @@ public class AccountSessionBean implements AccountService {
     @Override
     public void changeStatusAccount(Long id, String accountStatus) {
 
+    }
+
+    @Override
+    public double getInterestRate() {
+        InterestRates interestRates = em.createNamedQuery("InterestRates.findByInterestType", InterestRates.class)
+                .setParameter("interestType", InterestType.SAVINGS).getSingleResult();
+        return interestRates.getRate();
     }
 }
