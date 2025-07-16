@@ -10,7 +10,7 @@ public class InterestCalculatorUtil {
     private static final int FINAL_SCALE = 2;
 
     /**
-     * Calculates daily interest.
+     * Calculates interest.
      *
      * @param balance        The account balance
      * @param annualRate     The fixed annual interest rate as percentage (e.g., 4.75 for 4.75%)

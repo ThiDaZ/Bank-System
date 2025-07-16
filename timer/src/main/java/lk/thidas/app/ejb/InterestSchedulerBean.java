@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.logging.Logger;
 
 @Stateless
-public class InterestSchedulerBean  implements InterestSchedulerService {
+public class InterestSchedulerBean implements InterestSchedulerService {
 
     private static final Logger logger = Logger.getLogger(InterestSchedulerBean.class.getName());
 

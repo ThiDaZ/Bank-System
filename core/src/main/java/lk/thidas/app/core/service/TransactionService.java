@@ -13,5 +13,6 @@ import java.util.List;
 public interface TransactionService {
      List<Transactions> allTransactionsRecords();
      Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount);
+     void scheduleTransfer(Account fromAccount, Account toAccount, double amount);
      void addInterest(Account account, InterestType interestType) throws AccountNotFoundException;
 }

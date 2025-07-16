@@ -49,20 +49,20 @@ public class TransactionSessionBean implements TransactionService {
         accountService.debitAccount(fromAccountNum, amount);
         accountService.creditAccount(toAccountNum, amount);
 
-        Transactions transaction = new Transactions();
-        transaction.setTransactionType(TransactionType.TRANSFER);
-        transaction.setTransactionStatus(TransactionStatus.SUCCESS);
-        transaction.setAmount(amount);
-        transaction.setAccount(accountFrom);
-        transaction.setAccountFrom(accountFrom);
-        transaction.setAccountTo(accountTo);
+        Transactions trx = new Transactions();
+        trx.setTransactionType(TransactionType.TRANSFER);
+        trx.setTransactionStatus(TransactionStatus.SUCCESS);
+        trx.setAmount(amount);
+        trx.setAccount(accountFrom);
+        trx.setAccountFrom(accountFrom);
+        trx.setAccountTo(accountTo);
 
-        em.persist(transaction);
+        em.persist(trx);
 
         String recipient = accountTo.getCustomer().getFirstName() + " " + accountTo.getCustomer().getLastName();
 
         Receipt receipt = new Receipt();
-        receipt.setReceiptId(transaction.getId());
+        receipt.setReceiptId(trx.getId());
         receipt.setAmount(amount);
         receipt.setAccountNumber(accountTo.getAccountNumber());
         receipt.setRecipient(recipient);
@@ -72,9 +72,32 @@ public class TransactionSessionBean implements TransactionService {
     }
 
     @Override
+    public void scheduleTransfer(Account fromAccount, Account toAccount, double amount) {
+
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Transfer amount must be positive");
+        }
+
+        accountService.creditAccount(toAccount.getAccountNumber(), amount);
+
+        Transactions trx = new Transactions();
+        trx.setTransactionType(TransactionType.SCHEDULED_TRANSFER);
+        trx.setTransactionStatus(TransactionStatus.SUCCESS);
+        trx.setAmount(amount);
+        trx.setAccount(fromAccount);
+        trx.setAccountFrom(fromAccount);
+        trx.setAccountTo(toAccount);
+
+        em.persist(trx);
+        logger.info("Scheduled Transfer successful and transaction recorded.");
+
+    }
+
+    @Override
     public void addInterest(Account account, InterestType interestType) throws AccountNotFoundException {
-        if(account.getAccountStatus() == AccountStatus.ACTIVE){
-            if(account.getBalance() > 0){;
+        if (account.getAccountStatus() == AccountStatus.ACTIVE) {
+            if (account.getBalance() > 0) {
+                ;
                 logger.info("Calculating interest for account: " + account.getAccountNumber());
                 double interestRate = em.createNamedQuery("InterestRates.findByInterestType", InterestRates.class)
                         .setParameter("interestType", interestType).getSingleResult().getRate();
@@ -83,19 +106,19 @@ public class TransactionSessionBean implements TransactionService {
 
                 accountService.creditInterest(account, interest);
 
-                Transactions txn = new Transactions();
-                txn.setAccount(account);
-                txn.setTransactionType(TransactionType.INTEREST);
-                txn.setTransactionStatus(TransactionStatus.SUCCESS);
-                txn.setAmount(interest);
-                em.persist(txn);
+                Transactions trx = new Transactions();
+                trx.setAccount(account);
+                trx.setTransactionType(TransactionType.INTEREST);
+                trx.setTransactionStatus(TransactionStatus.SUCCESS);
+                trx.setAmount(interest);
+                em.persist(trx);
 
 
                 logger.info("Interest added to account: " + account.getAccountNumber() + " with amount: " + interest);
-            }else{
+            } else {
                 logger.warning("Account balance is zero, no interest will be added.");
             }
-        }else{
+        } else {
             logger.warning("Account inactive: " + account.getAccountNumber());
         }
     }
