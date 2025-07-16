@@ -6,8 +6,10 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lk.thidas.app.core.dto.Receipt;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
+import lk.thidas.app.core.exception.TransferFailedException;
 import lk.thidas.app.core.service.TransactionService;
 
 import java.io.IOException;
@@ -25,23 +27,31 @@ public class Transfer extends HttpServlet {
         String toAccount = req.getParameter("toAccount");
         double amount = Double.parseDouble(req.getParameter("amount"));
 
+        if (fromAccount == null || toAccount == null || fromAccount.isBlank() || toAccount.isBlank()) {
+            throw new TransferFailedException("Account numbers must not be null or empty");
+        }else if (amount <= 0) {
+            throw new TransferFailedException("Transfer amount must be positive");
+        }else if(fromAccount.equals(toAccount)){
+            throw new TransferFailedException("Recipient and sender accounts must not be same");
+        }
+
+
         System.out.println("From Account: " + fromAccount);
         System.out.println("To Account: " + toAccount);
         System.out.println("Amount: " + amount);
 
         try {
-            transactionService.transferMoney(fromAccount, toAccount, amount);
+            Receipt receipt = transactionService.transferMoney(fromAccount, toAccount, amount);
             System.out.println("Transaction Completed");
+            req.getSession().setAttribute("receipt", receipt);
             resp.sendRedirect(req.getContextPath() + "/user/transaction-success.jsp");
         } catch (AccountNotFoundException e) {
-            System.out.println(e.getMessage());
-            throw new AccountNotFoundException("Invalid account number or insufficient funds");
+            throw new TransferFailedException("Invalid account number");
         } catch (InsufficientFundsException e) {
-            System.out.println(e.getMessage());
-            throw new InsufficientFundsException("Invalid account number or insufficient funds");
+            throw new TransferFailedException("Insufficient funds to transfer the amount: " + amount);
         } catch (Exception e) {
             System.out.println(e.getMessage());
-            resp.sendRedirect(req.getContextPath() + "user/index.jsp");
+            throw new TransferFailedException("An error occurred while transferring the amount: " + amount);
         }
     }
 }

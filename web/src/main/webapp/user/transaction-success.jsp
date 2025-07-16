@@ -1,3 +1,5 @@
+<%@ page import="lk.thidas.app.core.dto.Receipt" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%--
   Created by IntelliJ IDEA.
   User: thidas
@@ -66,6 +68,12 @@
     </style>
 </head>
 <body class="bg-[var(--background-color)]" style='font-family: "Public Sans", "Noto Sans", sans-serif;'>
+
+<%
+    Receipt receipt = (Receipt) session.getAttribute("receipt");
+    String masked = "****-****-*" + receipt.getAccountNumber().substring(receipt.getAccountNumber().length() - 4);
+%>
+
 <div class="relative flex size-full min-h-screen flex-col overflow-x-hidden group/design-root">
     <div class="layout-container flex h-full grow flex-col">
         <%@include file="../components/userNavigation.jsp" %>
@@ -88,20 +96,23 @@
                         <div class="space-y-4">
                             <div class="flex justify-between items-center">
                                 <p class="text-sm font-medium text-[var(--theme-secondary-text)]">Amount Sent</p>
-                                <p class="text-lg font-bold text-[var(--theme-on-surface)]">$150.00</p>
+                                <p class="text-lg font-bold text-[var(--theme-on-surface)]">
+                                    <fmt:formatNumber value="<%=receipt.getAmount()%>" type="currency"
+                                                      minFractionDigits="2" maxFractionDigits="2" currencySymbol="Rs."/>
+                                </p>
                             </div>
                             <div class="border-t border-[var(--theme-border)]"></div>
                             <div class="flex justify-between items-center">
                                 <p class="text-sm font-medium text-[var(--theme-secondary-text)]">Recipient</p>
-                                <p class="text-sm font-medium text-[var(--theme-on-surface)]">Jane Doe</p>
+                                <p class="text-sm font-medium text-[var(--theme-on-surface)]"><%=receipt.getRecipient()%></p>
                             </div>
                             <div class="flex justify-between items-center">
                                 <p class="text-sm font-medium text-[var(--theme-secondary-text)]">Account Number</p>
-                                <p class="text-sm font-medium text-[var(--theme-on-surface)]">****-****-****-1234</p>
+                                <p class="text-sm font-medium text-[var(--theme-on-surface)]"><%=masked%></p>
                             </div>
                             <div class="flex justify-between items-center">
                                 <p class="text-sm font-medium text-[var(--theme-secondary-text)]">Transaction ID</p>
-                                <p class="text-sm font-medium text-[var(--theme-on-surface)]">TXN123456789</p>
+                                <p class="text-sm font-medium text-[var(--theme-on-surface)]"><%= String.format("%010d", receipt.getReceiptId()) %></p>
                             </div>
                         </div>
                     </div>

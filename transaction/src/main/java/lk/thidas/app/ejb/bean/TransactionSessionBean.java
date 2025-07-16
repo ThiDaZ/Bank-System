@@ -4,6 +4,7 @@ import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import lk.thidas.app.core.dto.Receipt;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.model.Account;
@@ -11,6 +12,7 @@ import lk.thidas.app.core.model.TransactionStatus;
 import lk.thidas.app.core.model.TransactionType;
 import lk.thidas.app.core.model.Transactions;
 import lk.thidas.app.core.service.AccountService;
+import lk.thidas.app.core.service.CustomerService;
 import lk.thidas.app.core.service.TransactionService;
 
 import java.util.logging.Logger;
@@ -24,10 +26,13 @@ public class TransactionSessionBean implements TransactionService {
     @EJB
     private AccountService accountService;
 
+    @EJB
+    private CustomerService customerService;
+
     private static final Logger logger = Logger.getLogger(TransactionSessionBean.class.getName());
 
     @Override
-    public void transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
+    public Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
 
         if (fromAccountNum == null || toAccountNum == null || fromAccountNum.isBlank() || toAccountNum.isBlank()) {
             throw new IllegalArgumentException("Account numbers must not be null or empty");
@@ -54,6 +59,15 @@ public class TransactionSessionBean implements TransactionService {
 
         em.persist(transaction);
 
+        String recipient = accountTo.getCustomer().getFirstName() + " " + accountTo.getCustomer().getLastName();
+
+        Receipt receipt = new Receipt();
+        receipt.setReceiptId(transaction.getId());
+        receipt.setAmount(amount);
+        receipt.setAccountNumber(accountTo.getAccountNumber());
+        receipt.setRecipient(recipient);
+
         logger.info("Transfer successful and transaction recorded.");
+        return receipt;
     }
 }
