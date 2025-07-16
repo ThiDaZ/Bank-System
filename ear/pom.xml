@@ -56,6 +56,12 @@
             <version>1.0</version>
             <type>ejb</type>
         </dependency>
+        <dependency>
+            <groupId>lk.thidas.app</groupId>
+            <artifactId>timer</artifactId>
+            <version>1.0</version>
+            <type>ejb</type>
+        </dependency>
     </dependencies>
 
     <build>
@@ -93,6 +99,11 @@
                             <groupId>lk.thidas.app</groupId>
                             <artifactId>transaction</artifactId>
                             <bundleFileName>transaction-module.jar</bundleFileName>
+                        </ejbModule>
+                        <ejbModule>
+                            <groupId>lk.thidas.app</groupId>
+                            <artifactId>timer</artifactId>
+                            <bundleFileName>timer-module.jar</bundleFileName>
                         </ejbModule>
                     </modules>
                 </configuration>

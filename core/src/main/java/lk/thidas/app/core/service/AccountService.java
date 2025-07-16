@@ -19,5 +19,6 @@ public interface AccountService {
     double getInterestRate();
     void creditAccount(String accountNum, double amount) throws AccountNotFoundException;
     void debitAccount(String accountNum, double amount) throws InsufficientFundsException, AccountNotFoundException;
+    void creditInterest(Account accountc, double amount) throws AccountNotFoundException;
 
 }

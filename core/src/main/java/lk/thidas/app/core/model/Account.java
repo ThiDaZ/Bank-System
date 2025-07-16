@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
         @NamedQuery(name = "Account.findByAccountNum", query = "SELECT a FROM Account a WHERE a.accountNumber = :accountNumber"),
         @NamedQuery(name = "Account.findByCustomerId", query = "SELECT a FROM Account a WHERE a.customer.id = :customerId"),
         @NamedQuery(name = "Account.findAll", query = "SELECT a FROM Account a"),
-        @NamedQuery(name = "Account.changeStatus" , query = "UPDATE Account a SET a.accountStatus = :accountStatus WHERE a.id = :accountId"),
+        @NamedQuery(name = "Account.changeStatus", query = "UPDATE Account a SET a.accountStatus = :accountStatus WHERE a.id = :accountId"),
 })
 public class Account implements Serializable {
 
@@ -23,11 +23,13 @@ public class Account implements Serializable {
     private String accountNumber;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "customer_id")
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     private double balance;
     private LocalDateTime createdAt;
+
+    private double earnedInterest = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -74,6 +76,14 @@ public class Account implements Serializable {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public double getEarnedInterest() {
+        return earnedInterest;
+    }
+
+    public void setEarnedInterest(double earnedInterest) {
+        this.earnedInterest = earnedInterest;
     }
 
     public AccountStatus getAccountStatus() {

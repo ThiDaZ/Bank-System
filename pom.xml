@@ -16,6 +16,7 @@
         <module>account</module>
         <module>customer</module>
         <module>transaction</module>
+        <module>timer</module>
     </modules>
 
     <properties>

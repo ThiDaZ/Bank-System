@@ -7,14 +7,12 @@ import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.dto.Receipt;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
-import lk.thidas.app.core.model.Account;
-import lk.thidas.app.core.model.TransactionStatus;
-import lk.thidas.app.core.model.TransactionType;
-import lk.thidas.app.core.model.Transactions;
+import lk.thidas.app.core.model.*;
 import lk.thidas.app.core.service.AccountService;
-import lk.thidas.app.core.service.CustomerService;
 import lk.thidas.app.core.service.TransactionService;
+import lk.thidas.app.core.util.InterestCalculatorUtil;
 
+import java.util.List;
 import java.util.logging.Logger;
 
 @Stateless
@@ -26,10 +24,12 @@ public class TransactionSessionBean implements TransactionService {
     @EJB
     private AccountService accountService;
 
-    @EJB
-    private CustomerService customerService;
-
     private static final Logger logger = Logger.getLogger(TransactionSessionBean.class.getName());
+
+    @Override
+    public List<Transactions> allTransactionsRecords() {
+        return em.createNamedQuery("Transactions.findAll", Transactions.class).getResultList();
+    }
 
     @Override
     public Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
@@ -69,5 +69,34 @@ public class TransactionSessionBean implements TransactionService {
 
         logger.info("Transfer successful and transaction recorded.");
         return receipt;
+    }
+
+    @Override
+    public void addInterest(Account account, InterestType interestType) throws AccountNotFoundException {
+        if(account.getAccountStatus() == AccountStatus.ACTIVE){
+            if(account.getBalance() > 0){;
+                logger.info("Calculating interest for account: " + account.getAccountNumber());
+                double interestRate = em.createNamedQuery("InterestRates.findByInterestType", InterestRates.class)
+                        .setParameter("interestType", interestType).getSingleResult().getRate();
+
+                double interest = InterestCalculatorUtil.calculateDailyInterest(account.getBalance(), interestRate);
+
+                accountService.creditInterest(account, interest);
+
+                Transactions txn = new Transactions();
+                txn.setAccount(account);
+                txn.setTransactionType(TransactionType.INTEREST);
+                txn.setTransactionStatus(TransactionStatus.SUCCESS);
+                txn.setAmount(interest);
+                em.persist(txn);
+
+
+                logger.info("Interest added to account: " + account.getAccountNumber() + " with amount: " + interest);
+            }else{
+                logger.warning("Account balance is zero, no interest will be added.");
+            }
+        }else{
+            logger.warning("Account inactive: " + account.getAccountNumber());
+        }
     }
 }
