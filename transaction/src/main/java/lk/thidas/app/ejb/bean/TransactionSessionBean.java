@@ -5,13 +5,20 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.dto.Receipt;
+import lk.thidas.app.core.dto.TransactionHistory;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.model.*;
 import lk.thidas.app.core.service.AccountService;
+import lk.thidas.app.core.service.CustomerService;
 import lk.thidas.app.core.service.TransactionService;
 import lk.thidas.app.core.util.InterestCalculatorUtil;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -24,12 +31,84 @@ public class TransactionSessionBean implements TransactionService {
     @EJB
     private AccountService accountService;
 
+    @EJB
+    private CustomerService customerService;
+
     private static final Logger logger = Logger.getLogger(TransactionSessionBean.class.getName());
 
     @Override
     public List<Transactions> allTransactionsRecords() {
         return em.createNamedQuery("Transactions.findAll", Transactions.class).getResultList();
     }
+
+    @Override
+    public List<TransactionHistory> allTransactionsRecordsByUserName(String username) {
+
+        Customer customer = customerService.getCustomerByUsername(username);
+        Account account = accountService.getAccountByCustomerID(customer.getId());
+
+        List<Transactions> transactionsList = em.createNamedQuery("Transaction.findRecordsByAccount", Transactions.class)
+                .setParameter("account", account).getResultList();
+
+        List<TransactionHistory> trxRecordList = new ArrayList<>();
+
+        for (Transactions trx : transactionsList) {
+            TransactionHistory trxHistory = new TransactionHistory();
+            trxHistory.setId(trx.getId().toString());
+            trxHistory.setAmount(trx.getTransactionStatus().toString());
+
+            LocalDateTime trxDateTime = trx.getTransactionDate();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+            trxHistory.setDate(trxDateTime.toLocalDate().toString());
+            trxHistory.setTime(trxDateTime.toLocalTime().format(formatter));
+
+
+            if (trx.getTransactionType().equals(TransactionType.INTEREST)) {
+                trxHistory.setAmount("+" + String.format("%.2f", trx.getAmount()));
+                trxHistory.setType("INTEREST");
+                trxHistory.setDescription("Interest Added");
+            } else if (trx.getTransactionType().equals(TransactionType.TRANSFER)) {
+                processTransferLike(trxHistory, trx, account, trx.getTransactionType().equals(TransactionType.TRANSFER));
+            } else if (trx.getTransactionType().equals(TransactionType.SCHEDULED_TRANSFER)) {
+                processTransferLike(trxHistory, trx, account, trx.getTransactionType().equals(TransactionType.SCHEDULED_TRANSFER));
+            } else if (trx.getTransactionType().equals(TransactionType.DEPOSIT)) {
+                trxHistory.setType("DEPOSIT");
+                trxHistory.setAmount("+" + String.format("%.2f", trx.getAmount()));
+                trxHistory.setDescription("DEPOSIT");
+            } else if (trx.getTransactionType().equals(TransactionType.WITHDRAWAL)) {
+                trxHistory.setType("WITHDRAWAL");
+                trxHistory.setAmount("-" + String.format("%.2f", trx.getAmount()));
+                trxHistory.setDescription("Withdrawal");
+            }
+
+            trxRecordList.add(trxHistory);
+            System.out.println(
+                    "-------------------------" +
+                            "\nID: " + trxHistory.getId() +
+                            "\nDATE: " + trxHistory.getDate() +
+                            "\nTIME: " + trxHistory.getTime() +
+                            "\nDESCRIPTION: " + trxHistory.getDescription() +
+                            "\nTYPE: " + trxHistory.getType() +
+                            "\nAMOUNT: " + trxHistory.getAmount()
+            );
+        }
+
+        return trxRecordList;
+    }
+
+    private void processTransferLike(TransactionHistory trxHistory, Transactions trx, Account account, boolean isScheduled) {
+        String type = isScheduled ? "SCHEDULED TRANSFER" : "TRANSFER";
+        trxHistory.setType(type);
+
+        boolean isSender = trx.getAccount().getId().equals(account.getId());
+        String amount = (isSender ? "-" : "+") + String.valueOf(trx.getAmount());
+        trxHistory.setAmount(amount);
+
+        Account otherAccount = isSender ? trx.getAccountTo() : trx.getAccountFrom();
+        String recipient = otherAccount.getCustomer().getFirstName() + " " + otherAccount.getCustomer().getLastName();
+        trxHistory.setDescription((isSender ? "TO " : "FROM ") + recipient.toUpperCase());
+    }
+
 
     @Override
     public Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {

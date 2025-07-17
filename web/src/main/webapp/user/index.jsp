@@ -82,7 +82,7 @@
 
 <div class="flex min-h-screen flex-col text-[var(--text-primary)]">
     <%@include file="../components/userNavigation.jsp" %>
-    <main class="flex-grow bg-[var(--background-color)] p-4 sm:p-6 lg:p-8">
+    <main class="flex-grow bg-[var(--background-color)] p-4 sm:p-6 lg:p-8 ">
         <div class="mx-auto max-w-7xl">
             <div class="mb-8">
                 <h2 class="text-3xl font-bold text-[var(--text-primary)]">Customer Dashboard</h2>
@@ -127,7 +127,7 @@
                                     <p class="mt-1 text-sm text-[var(--text-secondary)]">Review past transactions.</p>
                                 </div>
                                 <a class="flex items-center text-sm font-semibold text-[var(--secondary-color)] hover:opacity-80 transition-opacity"
-                                   href="#">
+                                   href="${pageContext.request.contextPath}/user/transaction-history.jsp">
                                     <i class="material-icons text-xl">arrow_forward</i>
                                 </a>
                             </div>

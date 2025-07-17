@@ -6,7 +6,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lk.thidas.app.core.model.Account;
 import lk.thidas.app.core.model.Transactions;
 import lk.thidas.app.core.service.AccountService;
 import lk.thidas.app.core.service.CustomerService;
@@ -30,10 +29,12 @@ public class Test extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        List<Transactions> transactionsList = transactionService.allTransactionsRecords();
-        for(Transactions transactions : transactionsList){
-            System.out.println("Transaction Id: " + transactions.getId());
-        }
+        transactionService.allTransactionsRecordsByUserName("Bobby");
+
+//        List<Transactions> transactionsList = transactionService.allTransactionsRecordsByUserName("Bobby");
+//        for(Transactions transactions : transactionsList){
+//            System.out.println("Transaction Id: " + transactions.getId());
+//        }
 
 //        customerService.getAllCustomer();
 //
