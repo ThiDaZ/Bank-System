@@ -8,7 +8,8 @@
 <%@ page import="lk.thidas.app.core.model.Account" %>
 <%@ page import="lk.thidas.app.core.service.AccountService" %>
 <%@ page import="lk.thidas.app.core.service.CustomerService" %>
-<%@ page import="lk.thidas.app.core.model.Customer" %><%--
+<%@ page import="lk.thidas.app.core.model.Customer" %>
+<%--
   Created by IntelliJ IDEA.
   User: thidas
   Date: 17/07/2025

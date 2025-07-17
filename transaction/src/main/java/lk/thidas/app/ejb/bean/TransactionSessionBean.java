@@ -5,6 +5,7 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.dto.Receipt;
+import lk.thidas.app.core.dto.ScheduleHistory;
 import lk.thidas.app.core.dto.TransactionHistory;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
@@ -86,6 +87,35 @@ public class TransactionSessionBean implements TransactionService {
         }
 
         return trxRecordList;
+    }
+
+    @Override
+    public List<ScheduleHistory> allScheduledRecordsByUserName(String username) {
+
+        Customer customer = customerService.getCustomerByUsername(username);
+        Account account = accountService.getAccountByCustomerID(customer.getId());
+
+        List<ScheduledTransactions> scheduledTransactionsList =
+                em.createNamedQuery("ScheduledTransactions.findByAccount", ScheduledTransactions.class)
+                        .setParameter("account", account).getResultList();
+
+        List<ScheduleHistory> scheduledRecordsList = new ArrayList<>();
+
+        for (ScheduledTransactions scheduled : scheduledTransactionsList) {
+            ScheduleHistory scheduledRecord = new ScheduleHistory();
+
+            Customer recipient = em.find(Account.class, scheduled.getAccountTo().getId()).getCustomer();
+
+            scheduledRecord.setId(scheduled.getId().toString());
+            scheduledRecord.setRecipient(recipient.getFirstName() + " " + recipient.getLastName());
+            scheduledRecord.setAmount(String.format("%.2f", scheduled.getAmount()));
+            scheduledRecord.setScheduledTime(scheduled.getScheduledTime().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")));
+            scheduledRecord.setStatus(scheduled.getScheduledStatus().toString());
+
+            scheduledRecordsList.add(scheduledRecord);
+        }
+
+        return scheduledRecordsList;
     }
 
     private void processTransferLike(TransactionHistory trxHistory, Transactions trx, Account account, boolean isScheduled) {

@@ -7,6 +7,9 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "scheduled_transactions")
+@NamedQueries({
+        @NamedQuery(name = "ScheduledTransactions.findByAccount", query = "SELECT s FROM ScheduledTransactions s WHERE s.account = :account"),
+})
 public class ScheduledTransactions implements Serializable {
 
     @Id
