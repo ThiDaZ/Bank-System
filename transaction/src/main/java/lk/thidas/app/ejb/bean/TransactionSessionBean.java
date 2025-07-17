@@ -62,11 +62,11 @@ public class TransactionSessionBean implements TransactionService {
             trxHistory.setDate(trxDateTime.toLocalDate().toString());
             trxHistory.setTime(trxDateTime.toLocalTime().format(formatter));
 
-
             if (trx.getTransactionType().equals(TransactionType.INTEREST)) {
                 trxHistory.setAmount("+" + String.format("%.2f", trx.getAmount()));
                 trxHistory.setType("INTEREST");
                 trxHistory.setDescription("Interest Added");
+                trxHistory.setCredited(true);
             } else if (trx.getTransactionType().equals(TransactionType.TRANSFER)) {
                 processTransferLike(trxHistory, trx, account, false);
             } else if (trx.getTransactionType().equals(TransactionType.SCHEDULED_TRANSFER)) {
@@ -75,6 +75,7 @@ public class TransactionSessionBean implements TransactionService {
                 trxHistory.setType("DEPOSIT");
                 trxHistory.setAmount("+" + String.format("%.2f", trx.getAmount()));
                 trxHistory.setDescription("DEPOSIT");
+                trxHistory.setCredited(true);
             } else if (trx.getTransactionType().equals(TransactionType.WITHDRAWAL)) {
                 trxHistory.setType("WITHDRAWAL");
                 trxHistory.setAmount("-" + String.format("%.2f", trx.getAmount()));
@@ -82,15 +83,6 @@ public class TransactionSessionBean implements TransactionService {
             }
 
             trxRecordList.add(trxHistory);
-            System.out.println(
-                    "-------------------------" +
-                            "\nID: " + trxHistory.getId() +
-                            "\nDATE: " + trxHistory.getDate() +
-                            "\nTIME: " + trxHistory.getTime() +
-                            "\nDESCRIPTION: " + trxHistory.getDescription() +
-                            "\nTYPE: " + trxHistory.getType() +" compare: "+ trx.getTransactionType().toString() +
-                            "\nAMOUNT: " + trxHistory.getAmount()
-            );
         }
 
         return trxRecordList;

@@ -1,9 +1,14 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ page import="javax.naming.InitialContext" %>
 <%@ page import="javax.naming.NamingException" %>
 <%@ page import="lk.thidas.app.core.dto.TransactionHistory" %>
 <%@ page import="java.util.List" %>
-<%@ page import="lk.thidas.app.core.service.TransactionService" %><%--
+<%@ page import="lk.thidas.app.core.service.TransactionService" %>
+<%@ page import="lk.thidas.app.core.model.Account" %>
+<%@ page import="lk.thidas.app.core.service.AccountService" %>
+<%@ page import="lk.thidas.app.core.service.CustomerService" %>
+<%@ page import="lk.thidas.app.core.model.Customer" %><%--
   Created by IntelliJ IDEA.
   User: thidas
   Date: 17/07/2025
@@ -20,7 +25,7 @@
           href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
           onload="this.rel='stylesheet'" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
-    <title>BankPro - Transactions</title>
+    <title>Core Bank Transactions History</title>
     <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <style type="text/tailwindcss">
@@ -58,7 +63,7 @@
 
     </style>
 </head>
-<body >
+<body>
 <%
 
     try {
@@ -66,6 +71,13 @@
         TransactionService transactionService = (TransactionService) ic.lookup("lk.thidas.app.core.service.TransactionService");
         List<TransactionHistory> trxList = transactionService.allTransactionsRecordsByUserName(request.getUserPrincipal().getName());
 
+        CustomerService customerService = (CustomerService) ic.lookup("lk.thidas.app.core.service.CustomerService");
+        Customer customer = customerService.getCustomerByUsername(request.getUserPrincipal().getName());
+
+        AccountService accountService = (AccountService) ic.lookup("lk.thidas.app.core.service.AccountService");
+        Account account = accountService.getAccountByCustomerID(customer.getId());
+
+        request.setAttribute("account", account);
         request.setAttribute("trxList", trxList);
 
     } catch (NamingException e) {
@@ -78,11 +90,23 @@
         <%@include file="../components/userNavigation.jsp" %>
         <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
             <div class="max-w-7xl mx-auto">
+
                 <div class="mb-8">
-                    <h1 class="slate-900 text-3xl font-bold leading-tight tracking-tight">Transaction
-                        History</h1>
-                    <p class="mt-2 text-slate-600">Review your past account transactions.</p>
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <h1 class="text-slate-900 text-3xl font-bold leading-tight tracking-tight">Transaction History</h1>
+                            <p class="mt-2 text-slate-600">Review your past account transactions.</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 bg-white shadow-sm ring-1 ring-black ring-opacity-5 rounded-lg py-4 px-6">
+                            <p class="text-sm text-slate-500 font-medium">Current Balance</p>
+                            <p class="text-3xl font-bold text-sky-800 leading-tight tracking-tight">
+                                <fmt:formatNumber value="${account.balance}" type="currency" currencySymbol="Rs."
+                                    minFractionDigits="2" maxFractionDigits="2"/>
+                            </p>
+                        </div>
+                    </div>
                 </div>
+
                 <div class="bg-white shadow-sm ring-1 ring-black ring-opacity-5 rounded-lg">
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
@@ -100,14 +124,11 @@
                                 <th class="px-6 py-4 text-right font-semibold text-slate-600 uppercase tracking-wider">
                                     Amount
                                 </th>
-                                <th class="px-6 py-4 text-center font-semibold text-slate-600 uppercase tracking-wider">
-                                    Status
-                                </th>
                             </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200">
 
-                            <c:forEach var="trx" items="${trxList}" >
+                            <c:forEach var="trx" items="${trxList}">
 
                                 <tr class="hover:bg-slate-50">
                                     <td class="px-6 py-5 whitespace-nowrap">
@@ -115,7 +136,7 @@
                                         <div class="text-slate-500 text-xs">${trx.time}</div>
                                     </td>
                                     <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">
-                                      ${trx.description}
+                                            ${trx.description}
                                     </td>
                                     <td class="px-6 py-5 whitespace-nowrap text-slate-700">${trx.type}</td>
                                     <td class="px-6 py-5 whitespace-nowrap text-right">
@@ -125,132 +146,31 @@
                                         <c:if test="${not trx.credited}">
                                             <span class="font-medium text-red-700">${trx.amount}</span>
                                         </c:if>
-
-                                    </td>
-                                    <td class="px-6 py-5 whitespace-nowrap text-center">
-                                        <span class="status-pill status-completed">Completed</span>
                                     </td>
                                 </tr>
-                                
-                            </c:forEach>
 
-<%--                            <tr class="hover:bg-slate-50">--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
-<%--                                    <div class="font-medium text-slate-700">2023-10-26</div>--%>
-<%--                                    <div class="text-slate-500 text-xs">08:45 AM</div>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">AMAZON--%>
-<%--                                    MKTPLACE PMTS--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Online Purchase</td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
-<%--                                    <span class="font-medium text-slate-700">-$124.50</span>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
-<%--                                    <span class="status-pill status-completed">Completed</span>--%>
-<%--                                </td>--%>
-<%--                            </tr>--%>
-<%--                            <tr class="hover:bg-slate-50">--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
-<%--                                    <div class="font-medium text-slate-700">2023-10-24</div>--%>
-<%--                                    <div class="text-slate-500 text-xs">09:00 AM</div>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">PAYROLL--%>
-<%--                                    CORP--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Direct Deposit</td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
-<%--                                    <span class="font-medium text-green-600">+$2,500.00</span>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
-<%--                                    <span class="status-pill status-completed">Completed</span>--%>
-<%--                                </td>--%>
-<%--                            </tr>--%>
-<%--                            <tr class="hover:bg-slate-50">--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
-<%--                                    <div class="font-medium text-slate-700">2023-10-23</div>--%>
-<%--                                    <div class="text-slate-500 text-xs">02:15 PM</div>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">Transfer to--%>
-<%--                                    Jane Smith--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Wire Transfer</td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
-<%--                                    <span class="font-medium text-slate-700">-$500.00</span>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
-<%--                                    <span class="status-pill status-pending">Pending</span>--%>
-<%--                                </td>--%>
-<%--                            </tr>--%>
-<%--                            <tr class="hover:bg-slate-50">--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
-<%--                                    <div class="font-medium text-slate-700">2023-10-22</div>--%>
-<%--                                    <div class="text-slate-500 text-xs">06:30 PM</div>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">ATM at 123--%>
-<%--                                    Main St--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">ATM Withdrawal</td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
-<%--                                    <span class="font-medium text-slate-700">-$80.00</span>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
-<%--                                    <span class="status-pill status-completed">Completed</span>--%>
-<%--                                </td>--%>
-<%--                            </tr>--%>
-<%--                            <tr class="hover:bg-slate-50">--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
-<%--                                    <div class="font-medium text-slate-700">2023-10-21</div>--%>
-<%--                                    <div class="text-slate-500 text-xs">11:00 AM</div>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">City Power--%>
-<%--                                    &amp; Light--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Utility Payment</td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
-<%--                                    <span class="font-medium text-slate-700">-$75.30</span>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
-<%--                                    <span class="status-pill status-failed">Failed</span>--%>
-<%--                                </td>--%>
-<%--                            </tr>--%>
-<%--                            <tr class="hover:bg-slate-50">--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
-<%--                                    <div class="font-medium text-slate-700">2023-10-20</div>--%>
-<%--                                    <div class="text-slate-500 text-xs">07:20 AM</div>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">Zelle from--%>
-<%--                                    John Doe--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Zelle Transfer</td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
-<%--                                    <span class="font-medium text-green-600">+$50.00</span>--%>
-<%--                                </td>--%>
-<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
-<%--                                    <span class="status-pill status-completed">Completed</span>--%>
-<%--                                </td>--%>
-<%--                            </tr>--%>
+                            </c:forEach>
                             </tbody>
                         </table>
                     </div>
-                    <div class="p-4 border-t border-slate-200 flex items-center justify-between">
-                        <span class="text-sm text-slate-600">Showing 1 to 6 of 42 results</span>
-                        <div class="flex gap-1">
-                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">
-                                <i class="material-icons text-base">chevron_left</i></button>
-                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-primary-600 bg-sky-600 text-white hover:bg-primary-700 h-9 w-9">
-                                1
-                            </button>
-                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">
-                                2
-                            </button>
-                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">
-                                3
-                            </button>
-                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">
-                                <i class="material-icons text-base">chevron_right</i></button>
-                        </div>
-                    </div>
+                    <%--                    <div class="p-4 border-t border-slate-200 flex items-center justify-between">--%>
+                    <%--                        <span class="text-sm text-slate-600">Showing 1 to 6 of 42 results</span>--%>
+                    <%--                        <div class="flex gap-1">--%>
+                    <%--                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">--%>
+                    <%--                                <i class="material-icons text-base">chevron_left</i></button>--%>
+                    <%--                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-primary-600 bg-sky-600 text-white hover:bg-primary-700 h-9 w-9">--%>
+                    <%--                                1--%>
+                    <%--                            </button>--%>
+                    <%--                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">--%>
+                    <%--                                2--%>
+                    <%--                            </button>--%>
+                    <%--                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">--%>
+                    <%--                                3--%>
+                    <%--                            </button>--%>
+                    <%--                            <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-300 bg-white hover:bg-slate-100 h-9 w-9 text-slate-700">--%>
+                    <%--                                <i class="material-icons text-base">chevron_right</i></button>--%>
+                    <%--                        </div>--%>
+                    <%--                    </div>--%>
                 </div>
             </div>
         </main>
