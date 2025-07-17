@@ -36,8 +36,12 @@ public class Schedule extends HttpServlet {
             throw new ScheduleFailedException("Account numbers must not be null or empty");
         } else if (amount <= 0) {
             throw new ScheduleFailedException("Transfer amount must be positive");
+        } else if (fromAccount.length() != 10 || toAccount.length() != 10) {
+            throw new ScheduleFailedException("Account numbers must be 10 digits long");
         } else if (fromAccount.equals(toAccount)) {
             throw new ScheduleFailedException("Recipient and sender accounts must not be same");
+        }else if(dateTimeStr == null || dateTimeStr.isBlank()){
+            throw new ScheduleFailedException("Scheduled date must not be null or empty");
         }
 
         LocalDateTime scheduledDateTime;
@@ -45,7 +49,8 @@ public class Schedule extends HttpServlet {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
-            scheduledDateTime = LocalDateTime.parse(dateTimeStr, formatter);;
+            scheduledDateTime = LocalDateTime.parse(dateTimeStr, formatter);
+            ;
         } catch (DateTimeParseException e) {
             throw new ScheduleFailedException("Invalid date-time format. Use yyyy-MM-dd'T'HH:mm");
         }
@@ -63,7 +68,7 @@ public class Schedule extends HttpServlet {
             schedulerTransactionService.scheduleTransaction(scheduledDateTime, toAccount, fromAccount, amount);
             System.out.println("Transaction Scheduled");
             req.getSession().setAttribute("scheduled", true);
-            resp.sendRedirect(req.getContextPath() + "/user/transaction-scheduled.jsp");
+            resp.sendRedirect(req.getContextPath() + "/user/schedule.jsp");
         } catch (AccountNotFoundException e) {
             throw new ScheduleFailedException("Invalid account number");
         } catch (InsufficientFundsException e) {

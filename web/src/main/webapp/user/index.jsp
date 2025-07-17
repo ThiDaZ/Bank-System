@@ -161,9 +161,11 @@
                                 </h4>
                                 <p class="mt-1 text-sm text-[var(--text-secondary)]">Set up future or recurring
                                     transfers.</p>
-                                <button class="mt-3 w-full rounded-md border border-[var(--primary-color)] bg-transparent px-4 py-2.5 text-sm font-semibold text-[var(--primary-color)] shadow-sm transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-[var(--secondary-color)] focus:ring-offset-2">
-                                    Schedule Now
-                                </button>
+                                <a href="${pageContext.request.contextPath}/user/schedule.jsp">
+                                    <button class="mt-3 w-full rounded-md border border-[var(--primary-color)] bg-transparent px-4 py-2.5 text-sm font-semibold text-[var(--primary-color)] shadow-sm transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-[var(--secondary-color)] focus:ring-offset-2">
+                                        Schedule Now
+                                    </button>
+                                </a>
                             </div>
                         </div>
                     </div>
