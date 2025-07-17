@@ -10,18 +10,9 @@ public class TransactionHistory implements Serializable {
     private String type;
     private String amount;
     private String status;
+    private boolean credited;
 
     public TransactionHistory() {
-    }
-
-    public TransactionHistory(String id, String date, String time, String description, String type, String amount, String status) {
-        this.id = id;
-        this.date = date;
-        this.time = time;
-        this.description = description;
-        this.type = type;
-        this.amount = amount;
-        this.status = status;
     }
 
     public String getId() {
@@ -78,5 +69,13 @@ public class TransactionHistory implements Serializable {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public boolean isCredited() {
+        return credited;
+    }
+
+    public void setCredited(boolean credited) {
+        this.credited = credited;
     }
 }

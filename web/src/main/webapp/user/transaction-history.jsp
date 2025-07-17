@@ -1,4 +1,9 @@
-<%--
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ page import="javax.naming.InitialContext" %>
+<%@ page import="javax.naming.NamingException" %>
+<%@ page import="lk.thidas.app.core.dto.TransactionHistory" %>
+<%@ page import="java.util.List" %>
+<%@ page import="lk.thidas.app.core.service.TransactionService" %><%--
   Created by IntelliJ IDEA.
   User: thidas
   Date: 17/07/2025
@@ -54,6 +59,20 @@
     </style>
 </head>
 <body >
+<%
+
+    try {
+        InitialContext ic = new InitialContext();
+        TransactionService transactionService = (TransactionService) ic.lookup("lk.thidas.app.core.service.TransactionService");
+        List<TransactionHistory> trxList = transactionService.allTransactionsRecordsByUserName(request.getUserPrincipal().getName());
+
+        request.setAttribute("trxList", trxList);
+
+    } catch (NamingException e) {
+        throw new RuntimeException(e);
+    }
+
+%>
 <div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
     <div class="layout-container flex h-full grow flex-col">
         <%@include file="../components/userNavigation.jsp" %>
@@ -87,102 +106,130 @@
                             </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200">
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-5 whitespace-nowrap">
-                                    <div class="font-medium text-slate-700">2023-10-26</div>
-                                    <div class="text-slate-500 text-xs">08:45 AM</div>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">AMAZON
-                                    MKTPLACE PMTS
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Online Purchase</td>
-                                <td class="px-6 py-5 whitespace-nowrap text-right">
-                                    <span class="font-medium text-slate-700">-$124.50</span>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-center">
-                                    <span class="status-pill status-completed">Completed</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-5 whitespace-nowrap">
-                                    <div class="font-medium text-slate-700">2023-10-24</div>
-                                    <div class="text-slate-500 text-xs">09:00 AM</div>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">PAYROLL
-                                    CORP
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Direct Deposit</td>
-                                <td class="px-6 py-5 whitespace-nowrap text-right">
-                                    <span class="font-medium text-green-600">+$2,500.00</span>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-center">
-                                    <span class="status-pill status-completed">Completed</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-5 whitespace-nowrap">
-                                    <div class="font-medium text-slate-700">2023-10-23</div>
-                                    <div class="text-slate-500 text-xs">02:15 PM</div>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">Transfer to
-                                    Jane Smith
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Wire Transfer</td>
-                                <td class="px-6 py-5 whitespace-nowrap text-right">
-                                    <span class="font-medium text-slate-700">-$500.00</span>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-center">
-                                    <span class="status-pill status-pending">Pending</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-5 whitespace-nowrap">
-                                    <div class="font-medium text-slate-700">2023-10-22</div>
-                                    <div class="text-slate-500 text-xs">06:30 PM</div>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">ATM at 123
-                                    Main St
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">ATM Withdrawal</td>
-                                <td class="px-6 py-5 whitespace-nowrap text-right">
-                                    <span class="font-medium text-slate-700">-$80.00</span>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-center">
-                                    <span class="status-pill status-completed">Completed</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-5 whitespace-nowrap">
-                                    <div class="font-medium text-slate-700">2023-10-21</div>
-                                    <div class="text-slate-500 text-xs">11:00 AM</div>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">City Power
-                                    &amp; Light
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Utility Payment</td>
-                                <td class="px-6 py-5 whitespace-nowrap text-right">
-                                    <span class="font-medium text-slate-700">-$75.30</span>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-center">
-                                    <span class="status-pill status-failed">Failed</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-5 whitespace-nowrap">
-                                    <div class="font-medium text-slate-700">2023-10-20</div>
-                                    <div class="text-slate-500 text-xs">07:20 AM</div>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">Zelle from
-                                    John Doe
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Zelle Transfer</td>
-                                <td class="px-6 py-5 whitespace-nowrap text-right">
-                                    <span class="font-medium text-green-600">+$50.00</span>
-                                </td>
-                                <td class="px-6 py-5 whitespace-nowrap text-center">
-                                    <span class="status-pill status-completed">Completed</span>
-                                </td>
-                            </tr>
+
+                            <c:forEach var="trx" items="${trxList}" >
+
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-6 py-5 whitespace-nowrap">
+                                        <div class="font-medium text-slate-700">${trx.date}</div>
+                                        <div class="text-slate-500 text-xs">${trx.time}</div>
+                                    </td>
+                                    <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">
+                                      ${trx.description}
+                                    </td>
+                                    <td class="px-6 py-5 whitespace-nowrap text-slate-700">${trx.type}</td>
+                                    <td class="px-6 py-5 whitespace-nowrap text-right">
+                                        <c:if test="${trx.credited}">
+                                            <span class="font-medium text-green-700">${trx.amount}</span>
+                                        </c:if>
+                                        <c:if test="${not trx.credited}">
+                                            <span class="font-medium text-red-700">${trx.amount}</span>
+                                        </c:if>
+
+                                    </td>
+                                    <td class="px-6 py-5 whitespace-nowrap text-center">
+                                        <span class="status-pill status-completed">Completed</span>
+                                    </td>
+                                </tr>
+                                
+                            </c:forEach>
+
+<%--                            <tr class="hover:bg-slate-50">--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
+<%--                                    <div class="font-medium text-slate-700">2023-10-26</div>--%>
+<%--                                    <div class="text-slate-500 text-xs">08:45 AM</div>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">AMAZON--%>
+<%--                                    MKTPLACE PMTS--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Online Purchase</td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
+<%--                                    <span class="font-medium text-slate-700">-$124.50</span>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
+<%--                                    <span class="status-pill status-completed">Completed</span>--%>
+<%--                                </td>--%>
+<%--                            </tr>--%>
+<%--                            <tr class="hover:bg-slate-50">--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
+<%--                                    <div class="font-medium text-slate-700">2023-10-24</div>--%>
+<%--                                    <div class="text-slate-500 text-xs">09:00 AM</div>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">PAYROLL--%>
+<%--                                    CORP--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Direct Deposit</td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
+<%--                                    <span class="font-medium text-green-600">+$2,500.00</span>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
+<%--                                    <span class="status-pill status-completed">Completed</span>--%>
+<%--                                </td>--%>
+<%--                            </tr>--%>
+<%--                            <tr class="hover:bg-slate-50">--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
+<%--                                    <div class="font-medium text-slate-700">2023-10-23</div>--%>
+<%--                                    <div class="text-slate-500 text-xs">02:15 PM</div>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">Transfer to--%>
+<%--                                    Jane Smith--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Wire Transfer</td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
+<%--                                    <span class="font-medium text-slate-700">-$500.00</span>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
+<%--                                    <span class="status-pill status-pending">Pending</span>--%>
+<%--                                </td>--%>
+<%--                            </tr>--%>
+<%--                            <tr class="hover:bg-slate-50">--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
+<%--                                    <div class="font-medium text-slate-700">2023-10-22</div>--%>
+<%--                                    <div class="text-slate-500 text-xs">06:30 PM</div>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">ATM at 123--%>
+<%--                                    Main St--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">ATM Withdrawal</td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
+<%--                                    <span class="font-medium text-slate-700">-$80.00</span>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
+<%--                                    <span class="status-pill status-completed">Completed</span>--%>
+<%--                                </td>--%>
+<%--                            </tr>--%>
+<%--                            <tr class="hover:bg-slate-50">--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
+<%--                                    <div class="font-medium text-slate-700">2023-10-21</div>--%>
+<%--                                    <div class="text-slate-500 text-xs">11:00 AM</div>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">City Power--%>
+<%--                                    &amp; Light--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Utility Payment</td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
+<%--                                    <span class="font-medium text-slate-700">-$75.30</span>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
+<%--                                    <span class="status-pill status-failed">Failed</span>--%>
+<%--                                </td>--%>
+<%--                            </tr>--%>
+<%--                            <tr class="hover:bg-slate-50">--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap">--%>
+<%--                                    <div class="font-medium text-slate-700">2023-10-20</div>--%>
+<%--                                    <div class="text-slate-500 text-xs">07:20 AM</div>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap font-medium text-slate-800">Zelle from--%>
+<%--                                    John Doe--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-slate-700">Zelle Transfer</td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-right">--%>
+<%--                                    <span class="font-medium text-green-600">+$50.00</span>--%>
+<%--                                </td>--%>
+<%--                                <td class="px-6 py-5 whitespace-nowrap text-center">--%>
+<%--                                    <span class="status-pill status-completed">Completed</span>--%>
+<%--                                </td>--%>
+<%--                            </tr>--%>
                             </tbody>
                         </table>
                     </div>

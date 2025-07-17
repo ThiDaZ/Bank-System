@@ -68,9 +68,9 @@ public class TransactionSessionBean implements TransactionService {
                 trxHistory.setType("INTEREST");
                 trxHistory.setDescription("Interest Added");
             } else if (trx.getTransactionType().equals(TransactionType.TRANSFER)) {
-                processTransferLike(trxHistory, trx, account, trx.getTransactionType().equals(TransactionType.TRANSFER));
+                processTransferLike(trxHistory, trx, account, false);
             } else if (trx.getTransactionType().equals(TransactionType.SCHEDULED_TRANSFER)) {
-                processTransferLike(trxHistory, trx, account, trx.getTransactionType().equals(TransactionType.SCHEDULED_TRANSFER));
+                processTransferLike(trxHistory, trx, account, true);
             } else if (trx.getTransactionType().equals(TransactionType.DEPOSIT)) {
                 trxHistory.setType("DEPOSIT");
                 trxHistory.setAmount("+" + String.format("%.2f", trx.getAmount()));
@@ -88,7 +88,7 @@ public class TransactionSessionBean implements TransactionService {
                             "\nDATE: " + trxHistory.getDate() +
                             "\nTIME: " + trxHistory.getTime() +
                             "\nDESCRIPTION: " + trxHistory.getDescription() +
-                            "\nTYPE: " + trxHistory.getType() +
+                            "\nTYPE: " + trxHistory.getType() +" compare: "+ trx.getTransactionType().toString() +
                             "\nAMOUNT: " + trxHistory.getAmount()
             );
         }
@@ -97,12 +97,13 @@ public class TransactionSessionBean implements TransactionService {
     }
 
     private void processTransferLike(TransactionHistory trxHistory, Transactions trx, Account account, boolean isScheduled) {
-        String type = isScheduled ? "SCHEDULED TRANSFER" : "TRANSFER";
+        String type = isScheduled ? "SCHEDULED_TRANSFER" : "TRANSFER";
         trxHistory.setType(type);
 
         boolean isSender = trx.getAccount().getId().equals(account.getId());
         String amount = (isSender ? "-" : "+") + String.valueOf(trx.getAmount());
         trxHistory.setAmount(amount);
+        trxHistory.setCredited(!isSender);
 
         Account otherAccount = isSender ? trx.getAccountTo() : trx.getAccountFrom();
         String recipient = otherAccount.getCustomer().getFirstName() + " " + otherAccount.getCustomer().getLastName();

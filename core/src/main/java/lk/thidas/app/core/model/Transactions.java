@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
         @NamedQuery(name = "Transactions.findAll", query = "SELECT t FROM Transactions t"),
         @NamedQuery(
                 name = "Transaction.findRecordsByAccount",
-                query = "SELECT t FROM Transactions t WHERE t.accountFrom = :account OR t.accountTo = :account ORDER BY t.transactionDate DESC"
+                query = "SELECT t FROM Transactions t WHERE t.accountFrom = :account OR t.accountTo = :account OR t.account = :account ORDER BY t.transactionDate DESC"
         )
 })
 public class Transactions implements Serializable {
