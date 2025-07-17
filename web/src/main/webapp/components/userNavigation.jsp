@@ -1,6 +1,6 @@
 <header class="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-[var(--border-color)] bg-[var(--card-background)] px-4 sm:px-6 lg:px-8 shadow-sm">
     <div class="flex items-center gap-4">
-        <img src="../assets/images/bank-logo.png" alt="bank-Logo" class="h-8 w-auto">
+        <img src="${pageContext.request.contextPath}/assets/images/bank-logo.png" alt="bank-Logo" class="h-8 w-auto">
         <h1 class="text-xl font-bold text-[var(--primary-color)]">Core Bank</h1>
     </div>
     <div class="flex items-center gap-6">
@@ -8,7 +8,7 @@
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
                href="${pageContext.request.contextPath}/user/index.jsp">Dashboard</a>
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
-               href="#">Transactions</a>
+               href="${pageContext.request.contextPath}/user/transaction-history.jsp">Transactions</a>
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
                href="#">Reports</a>
         </nav>

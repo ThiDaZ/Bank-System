@@ -106,4 +106,15 @@ public class AccountSessionBean implements AccountService {
 
         logger.info("Account debited successfully");
     }
+
+    @Override
+    public void creditInterest(Account account, double amount){
+        logger.info("Crediting interest to account: " + account.getAccountNumber() + " with amount: " + amount);
+
+        account.setBalance(account.getBalance() + amount);
+        account.setEarnedInterest(account.getEarnedInterest() + amount);
+        em.merge(account);
+
+        logger.info("Earned interest: " + account.getEarnedInterest());
+    }
 }
