@@ -2,6 +2,8 @@ package lk.thidas.app.ejb.bean;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.dto.Receipt;
@@ -132,7 +134,6 @@ public class TransactionSessionBean implements TransactionService {
         trxHistory.setDescription((isSender ? "TO " : "FROM ") + recipient.toUpperCase());
     }
 
-
     @Override
     public Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
 
@@ -222,6 +223,27 @@ public class TransactionSessionBean implements TransactionService {
             }
         } else {
             logger.warning("Account inactive: " + account.getAccountNumber());
+        }
+    }
+
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
+    @Override
+    public void depositMoney(String accountNum, double amount) throws AccountNotFoundException {
+        try{
+            accountService.creditAccount(accountNum, amount);
+
+            Transactions trx = new Transactions();
+            trx.setTransactionType(TransactionType.DEPOSIT);
+            trx.setTransactionStatus(TransactionStatus.SUCCESS);
+            trx.setAmount(amount);
+            trx.setAccount(accountService.findAccountByNum(accountNum));
+
+            em.persist(trx);
+
+            logger.info("Deposit successful and transaction recorded.");
+
+        }catch (AccountNotFoundException e){
+            throw new AccountNotFoundException("Account not found with account number: " + accountNum);
         }
     }
 }

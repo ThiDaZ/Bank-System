@@ -44,10 +44,10 @@
     }
   </style>
 </head>
-<body class="">
+<body >
 <div class="relative flex min-h-screen flex-col overflow-x-hidden">
   <%@include file="../components/adminNavigation.jsp" %>
-  <main class="flex-1 bg-[var(--banking-light-green)]">
+  <main class="flex-1 bg-[var(--background-color)]">
     <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
       <div class="w-full">
         <div class="mb-10 text-center">
@@ -71,7 +71,7 @@
             </div>
           </div>
         </div>
-        <form action="#" class="space-y-10" method="POST">
+        <form action="${pageContext.request.contextPath}/createAccount" class="space-y-10" method="POST">
           <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
             <div class="border-b border-gray-200 pb-6">
               <h3 class="text-xl font-semibold leading-7 text-[var(--banking-blue)]">User Details</h3>
@@ -119,7 +119,7 @@
               <div class="sm:col-span-2">
                 <label class="block text-sm font-medium leading-6 text-[var(--banking-blue)]" for="phone">Phone</label>
                 <div class="mt-2">
-                  <input class="form-input" id="phone" name="phone" placeholder="(555) 123-4567" type="tel"/>
+                  <input class="form-input" id="phone" name="phone" placeholder="(077) 123-4567" type="tel"/>
                 </div>
               </div>
               <div class="col-span-full">
@@ -139,10 +139,7 @@
               <div class="sm:col-span-3">
                 <label class="block text-sm font-medium leading-6 text-[var(--banking-blue)]" for="opening-deposit">Opening Deposit</label>
                 <div class="relative mt-2">
-                  <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                    <span class="text-gray-500 sm:text-sm">$</span>
-                  </div>
-                  <input class="form-input pl-7" id="opening-deposit" name="opening-deposit" placeholder="0.00" type="number"/>
+                  <input class="form-input pl-7" id="opening-deposit" name="opening-deposit" placeholder="0.00" min="500.0" type="number"/>
                 </div>
               </div>
             </div>

@@ -12,6 +12,7 @@ import lk.thidas.app.core.model.Transactions;
 
 import java.util.List;
 
+
 @Remote
 public interface TransactionService {
      List<Transactions> allTransactionsRecords();
@@ -20,5 +21,6 @@ public interface TransactionService {
      Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount);
      void scheduleTransfer(Account fromAccount, Account toAccount, double amount);
      void addInterest(Account account, InterestType interestType) throws AccountNotFoundException;
+     void depositMoney(String accountNum, double amount);
 
 }

@@ -5,6 +5,7 @@ import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.model.Account;
 import lk.thidas.app.core.model.AccountStatus;
+import lk.thidas.app.core.model.Customer;
 
 import java.util.List;
 
@@ -13,12 +14,12 @@ public interface AccountService {
     Account findAccountByNum(String accountNum) throws AccountNotFoundException;
     Account getAccountByCustomerID(Long customerId);
     List<Account> getAllAccount();
-    void createAccount(Account account);
+    Account createAccount(Customer customer, double openingBalance);
     void updateAccount(Account account);
     void changeStatusAccount(Long id, AccountStatus accountStatus);
     double getInterestRate();
     void creditAccount(String accountNum, double amount) throws AccountNotFoundException;
     void debitAccount(String accountNum, double amount) throws InsufficientFundsException, AccountNotFoundException;
-    void creditInterest(Account accountc, double amount) throws AccountNotFoundException;
+    void creditInterest(Account account, double amount) throws AccountNotFoundException;
 
 }

@@ -1,22 +1,29 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
-import lk.thidas.app.core.model.Account;
-import lk.thidas.app.core.model.AccountStatus;
-import lk.thidas.app.core.model.InterestRates;
-import lk.thidas.app.core.model.InterestType;
+import lk.thidas.app.core.model.*;
 import lk.thidas.app.core.service.AccountService;
+import lk.thidas.app.core.service.TransactionService;
+import lk.thidas.app.core.util.AccountNumberGenerator;
 
 import java.util.List;
 import java.util.logging.Logger;
 
+import static lk.thidas.app.core.util.AccountNumberGenerator.generateUniqueAccountNumber;
+
 @Stateless
 public class AccountSessionBean implements AccountService {
+
+    @EJB
+    private TransactionService transactionService;
 
     @PersistenceContext
     private EntityManager em;
@@ -52,9 +59,36 @@ public class AccountSessionBean implements AccountService {
         return em.createNamedQuery("Account.findAll", Account.class).getResultList();
     }
 
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
-    public void createAccount(Account account) {
-        em.persist(account);
+    public Account createAccount(Customer customer, double openingBalance) throws AccountNotFoundException {
+
+        if (customer == null || openingBalance <= 0) {
+            throw new AccountNotFoundException("Customer must not be null and opening balance must be greater than 0");
+        }
+
+
+        try{
+            String newAccountNumber = AccountNumberGenerator.generateUniqueAccountNumber(em);
+
+            Account account = new Account();
+            account.setCustomer(customer);
+            account.setAccountNumber(newAccountNumber);
+            account.setBalance(0);
+            account.setAccountStatus(AccountStatus.INACTIVE);
+            em.persist(account);
+
+            transactionService.depositMoney(account.getAccountNumber(), openingBalance);
+
+            Account updateAccount = em.find(Account.class, account.getId());
+            updateAccount.setAccountStatus(AccountStatus.ACTIVE);
+            em.merge(updateAccount);
+
+            return updateAccount;
+        }catch (Exception e){
+            logger.warning("Failed to create account: " + e.getMessage());
+            throw new AccountNotFoundException("Failed to create account: " + e.getMessage());
+        }
     }
 
     @Override
@@ -80,6 +114,7 @@ public class AccountSessionBean implements AccountService {
         return interestRates.getRate();
     }
 
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public void creditAccount(String accountNum, double amount) throws AccountNotFoundException {
         logger.info("Crediting account: " + accountNum + " with amount: " + amount);
@@ -89,6 +124,7 @@ public class AccountSessionBean implements AccountService {
         logger.info("Account credited successfully");
     }
 
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public void debitAccount(String accountNum, double amount) throws InsufficientFundsException, AccountNotFoundException {
         logger.info("Debiting account: " + accountNum + " with amount: " + amount);
