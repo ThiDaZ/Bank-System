@@ -279,7 +279,7 @@ public class TransactionSessionBean implements TransactionService {
     }
 
     @Override
-    public void addInterest(Account account, InterestType interestType) throws AccountNotFoundException {
+    public double addInterest(Account account, InterestType interestType) throws AccountNotFoundException {
         if (account.getAccountStatus() == AccountStatus.ACTIVE) {
             if (account.getBalance() > 0) {
                 ;
@@ -300,11 +300,14 @@ public class TransactionSessionBean implements TransactionService {
 
 
                 logger.info("Interest added to account: " + account.getAccountNumber() + " with amount: " + interest);
+                return interest;
             } else {
                 logger.warning("Account balance is zero, no interest will be added.");
+                return 0.0;
             }
         } else {
             logger.warning("Account inactive: " + account.getAccountNumber());
+            return 0.0;
         }
     }
 

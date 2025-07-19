@@ -69,6 +69,8 @@
     int scheduledCount = 0;
     String scheduledTimeStr = "N/A";
 
+    int interestCount = 0;
+
     try {
         InitialContext ic = new InitialContext();
         ReportLogService reportLogService = (ReportLogService) ic.lookup("lk.thidas.app.core.service.ReportLogService");
@@ -89,6 +91,11 @@
             scheduledCount = scheduledReport.getRecordCount();
             scheduledReportTime = scheduledReport.getGeneratedAt();
             scheduledTimeStr = scheduledReportTime.format(formatter);
+        }
+
+        ReportLog interestReport = reportLogService.getLatestDailyInterestReport();
+        if (interestReport != null) {
+            interestCount = interestReport.getRecordCount();
         }
 
     } catch (NamingException e) {
@@ -177,7 +184,7 @@
                                 <div>
                                     <p class="text-sm font-medium text-[var(--text-secondary)]">Interest Calculated
                                         (MTD)</p>
-                                    <p class="text-2xl font-bold text-[var(--text-primary)]">$45,821.75</p>
+                                    <p class="text-2xl font-bold text-[var(--text-primary)]">Rs.<%= String.format("%.2f", interestCount / 100.0) %></p>
                                 </div>
                             </div>
                             <p class="mt-4 text-xs text-[var(--text-secondary)]">Next calculation cycle: Tomorrow</p>

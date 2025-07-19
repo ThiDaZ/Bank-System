@@ -7,4 +7,5 @@ import lk.thidas.app.core.model.ReportLog;
 public interface ReportLogService {
     ReportLog getLatestTransactionCountReport();
     ReportLog getLatestScheduledTransactionsCountReport();
+    ReportLog getLatestDailyInterestReport();
 }

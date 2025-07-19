@@ -36,8 +36,8 @@ public class SchedulerTransactionBean implements SchedulerTransactionService {
 
 
     @Override
-    public Integer getTodayScheduledTransactionsCount() {
-        return em.createNamedQuery("ScheduledTransactions.countTodayScheduledTransactions", Integer.class)
+    public Long getTodayScheduledTransactionsCount() {
+        return em.createNamedQuery("ScheduledTransactions.countTodayScheduledTransactions", Long.class)
                 .setParameter("scheduledStatus", ScheduledStatus.SCHEDULED)
                 .getSingleResult();
     }

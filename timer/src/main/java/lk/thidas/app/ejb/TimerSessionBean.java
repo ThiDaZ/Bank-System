@@ -2,6 +2,7 @@ package lk.thidas.app.ejb;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Schedule;
+import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.model.ReportLog;
@@ -12,6 +13,7 @@ import lk.thidas.app.core.service.TimerService;
 import java.time.LocalDateTime;
 import java.util.logging.Logger;
 
+@Stateless
 public class TimerSessionBean implements TimerService {
 
     Logger logger = Logger.getLogger(TimerSessionBean.class.getName());
@@ -23,10 +25,10 @@ public class TimerSessionBean implements TimerService {
     private SchedulerTransactionService schedulerTransactionService;
 
     @Override
-    @Schedule(hour = "0", minute = "0", second = "0")
+    @Schedule(hour = "0", minute = "0", second = "0", persistent = true)
     public void calculateDailySchedulesCount() {
 
-        Integer count = schedulerTransactionService.getTodayScheduledTransactionsCount();
+        Long count = schedulerTransactionService.getTodayScheduledTransactionsCount();
         logger.info("Scheduled transactions count: " + count);
 
         String reportMessage = "Scheduled transactions count: " + count;
@@ -35,7 +37,7 @@ public class TimerSessionBean implements TimerService {
         reportLog.setReportType("SCHEDULED_TRANSACTIONS_REPORT");
         reportLog.setGeneratedBy("TimerServiceBean:calculateDailySchedulesCount()");
         reportLog.setGeneratedAt(LocalDateTime.now());
-        reportLog.setRecordCount(count);
+        reportLog.setRecordCount(count.intValue());
         reportLog.setReportMessage(reportMessage);
         reportLog.setReportStatus(ReportStatus.SUCCESS);
         em.persist(reportLog);
@@ -43,10 +45,10 @@ public class TimerSessionBean implements TimerService {
     }
 
     @Override
-    @Schedule(hour = "0", minute = "0", second = "0")
+    @Schedule(hour = "0", minute = "0", second = "0", persistent = true)
     public void calculateDailyTransactionCount() {
         LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
-        Integer count = em.createNamedQuery("Transaction.countTodayTransactions", Integer.class)
+        Long count = em.createNamedQuery("Transaction.countTodayTransactions", Long.class)
                 .setParameter("transactionDate", yesterday)
                 .getSingleResult();
         logger.info("Transactions count: " + count);
@@ -57,7 +59,7 @@ public class TimerSessionBean implements TimerService {
         reportLog.setReportType("TRANSACTIONS_REPORT");
         reportLog.setGeneratedBy("TimerServiceBean:calculateDailyTransactionCount()");
         reportLog.setGeneratedAt(LocalDateTime.now());
-        reportLog.setRecordCount(count);
+        reportLog.setRecordCount(count.intValue());
         reportLog.setReportMessage(reportMessage);
         reportLog.setReportStatus(lk.thidas.app.core.model.ReportStatus.SUCCESS);
         em.persist(reportLog);

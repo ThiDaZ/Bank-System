@@ -21,12 +21,6 @@ public class ReportLogSessionBean implements ReportLogService {
     @Override
     public ReportLog getLatestTransactionCountReport() {
         try {
-
-            //            TypedQuery<ReportLog> query = em.createQuery(
-//                    "SELECT r FROM ReportLog r WHERE r.reportType = :reportType ORDER BY r.generatedAt DESC",
-//                    ReportLog.class);
-//            query.setParameter("reportType", "TRANSACTIONS_REPORT");
-//            query.setMaxResults(1);
             return em.createNamedQuery("ReportLog.findByReportType", ReportLog.class)
                     .setParameter("reportType", "TRANSACTIONS_REPORT")
                     .setMaxResults(1).getSingleResult();
@@ -42,11 +36,6 @@ public class ReportLogSessionBean implements ReportLogService {
     @Override
     public ReportLog getLatestScheduledTransactionsCountReport() {
         try {
-//            TypedQuery<ReportLog> query = em.createQuery(
-//                    "SELECT r FROM ReportLog r WHERE r.reportType = :reportType ORDER BY r.generatedAt DESC",
-//                    ReportLog.class);
-//            query.setParameter("reportType", "SCHEDULED_TRANSACTIONS_REPORT");
-//            query.setMaxResults(1);
             return em.createNamedQuery("ReportLog.findByReportType", ReportLog.class)
                     .setParameter("reportType", "SCHEDULED_TRANSACTIONS_REPORT")
                     .setMaxResults(1).getSingleResult();
@@ -58,4 +47,22 @@ public class ReportLogSessionBean implements ReportLogService {
             return null;
         }
     }
+
+    @Override
+    public ReportLog getLatestDailyInterestReport() {
+        try {
+            return em.createNamedQuery("ReportLog.findByReportType", ReportLog.class)
+                    .setParameter("reportType", "DAILY_INTEREST_REPORT")
+                    .setMaxResults(1).getSingleResult();
+
+        }catch (NoResultException e) {
+            logger.info("No daily interest report found");
+            return null;
+        }catch (Exception e) {
+            logger.severe("Error retrieving latest daily interest report: " + e.getMessage());
+            return null;
+        }
+    }
+
+
 }
