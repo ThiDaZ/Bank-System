@@ -7,6 +7,7 @@ import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
+import lk.thidas.app.core.dto.AccountListDTO;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.model.*;
@@ -14,6 +15,8 @@ import lk.thidas.app.core.service.AccountService;
 import lk.thidas.app.core.service.TransactionService;
 import lk.thidas.app.core.util.AccountNumberGenerator;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -59,6 +62,27 @@ public class AccountSessionBean implements AccountService {
         return em.createNamedQuery("Account.findAll", Account.class).getResultList();
     }
 
+    @Override
+    public List<AccountListDTO> getAllAccountListDTO() {
+
+        List<Account> accounts = getAllAccount();
+
+        List<AccountListDTO> accountListDTOS = new ArrayList<>();
+
+        for (Account account : accounts) {
+            AccountListDTO accountListDTO = new AccountListDTO();
+            accountListDTO.setId(account.getId().toString());
+            accountListDTO.setAccountNo(account.getAccountNumber());
+            accountListDTO.setFullName(account.getCustomer().getFirstName() + " " + account.getCustomer().getLastName());
+            accountListDTO.setInterestEarned(account.getEarnedInterest());
+            accountListDTO.setBalance(account.getBalance());
+            accountListDTO.setStatus(account.getAccountStatus().toString());
+            accountListDTOS.add(accountListDTO);
+        }
+
+        return accountListDTOS;
+    }
+
     @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public Account createAccount(Customer customer, double openingBalance) throws AccountNotFoundException {
@@ -66,7 +90,6 @@ public class AccountSessionBean implements AccountService {
         if (customer == null || openingBalance <= 0) {
             throw new AccountNotFoundException("Customer must not be null and opening balance must be greater than 0");
         }
-
 
         try{
             String newAccountNumber = AccountNumberGenerator.generateUniqueAccountNumber(em);
@@ -76,6 +99,7 @@ public class AccountSessionBean implements AccountService {
             account.setAccountNumber(newAccountNumber);
             account.setBalance(0);
             account.setAccountStatus(AccountStatus.INACTIVE);
+            account.setCreatedAt(LocalDateTime.now());
             em.persist(account);
 
             transactionService.depositMoney(account.getAccountNumber(), openingBalance);

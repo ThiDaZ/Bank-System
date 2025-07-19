@@ -1,6 +1,7 @@
 package lk.thidas.app.core.service;
 
 import jakarta.ejb.Remote;
+import lk.thidas.app.core.dto.AccountListDTO;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.model.Account;
@@ -14,6 +15,7 @@ public interface AccountService {
     Account findAccountByNum(String accountNum) throws AccountNotFoundException;
     Account getAccountByCustomerID(Long customerId);
     List<Account> getAllAccount();
+    List<AccountListDTO> getAllAccountListDTO();
     Account createAccount(Customer customer, double openingBalance);
     void updateAccount(Account account);
     void changeStatusAccount(Long id, AccountStatus accountStatus);

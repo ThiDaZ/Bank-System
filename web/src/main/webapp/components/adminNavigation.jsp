@@ -8,7 +8,7 @@
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
                href="${pageContext.request.contextPath}/admin/index.jsp">Dashboard</a>
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
-               href="${pageContext.request.contextPath}/admin/account-manage.jsp">Accounts</a>
+               href="${pageContext.request.contextPath}/admin/account-management.jsp">Accounts</a>
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
                href="${pageContext.request.contextPath}/admin/transaction-history.jsp">Transactions</a>
         </nav>

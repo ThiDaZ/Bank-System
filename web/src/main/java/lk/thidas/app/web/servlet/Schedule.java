@@ -48,9 +48,7 @@ public class Schedule extends HttpServlet {
 
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
-
             scheduledDateTime = LocalDateTime.parse(dateTimeStr, formatter);
-            ;
         } catch (DateTimeParseException e) {
             throw new ScheduleFailedException("Invalid date-time format. Use yyyy-MM-dd'T'HH:mm");
         }

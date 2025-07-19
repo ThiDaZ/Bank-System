@@ -11,6 +11,7 @@ import lk.thidas.app.core.service.AccountService;
 import lk.thidas.app.core.service.CustomerService;
 import lk.thidas.app.core.service.UserService;
 
+@Stateless
 public class AccountRegistrationBean implements AccountRegistrationService {
 
     @EJB
