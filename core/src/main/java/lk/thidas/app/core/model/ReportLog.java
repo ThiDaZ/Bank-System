@@ -7,6 +7,9 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "report_logs")
+@NamedQueries({
+        @NamedQuery(name = "ReportLog.findByReportType", query = "SELECT r FROM ReportLog r WHERE r.reportType = :reportType ORDER BY r.generatedAt DESC"),
+})
 public class ReportLog implements Serializable {
 
     @Id

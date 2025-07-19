@@ -5,6 +5,7 @@ import jakarta.ejb.Schedule;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.model.ReportLog;
+import lk.thidas.app.core.model.ReportStatus;
 import lk.thidas.app.core.service.SchedulerTransactionService;
 import lk.thidas.app.core.service.TimerService;
 
@@ -36,6 +37,7 @@ public class TimerSessionBean implements TimerService {
         reportLog.setGeneratedAt(LocalDateTime.now());
         reportLog.setRecordCount(count);
         reportLog.setReportMessage(reportMessage);
+        reportLog.setReportStatus(ReportStatus.SUCCESS);
         em.persist(reportLog);
         logger.info("Scheduled transactions report logged successfully");
     }
@@ -57,6 +59,7 @@ public class TimerSessionBean implements TimerService {
         reportLog.setGeneratedAt(LocalDateTime.now());
         reportLog.setRecordCount(count);
         reportLog.setReportMessage(reportMessage);
+        reportLog.setReportStatus(lk.thidas.app.core.model.ReportStatus.SUCCESS);
         em.persist(reportLog);
         logger.info("Transactions report logged successfully");
     }

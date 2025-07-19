@@ -1,3 +1,10 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="lk.thidas.app.core.model.ReportLog" %>
+<%@ page import="lk.thidas.app.core.service.ReportLogService" %>
+<%@ page import="javax.naming.InitialContext" %>
+<%@ page import="java.time.format.DateTimeFormatter" %>
+<%@ page import="java.time.LocalDateTime" %>
+<%@ page import="javax.naming.NamingException" %>
 <%--
   Created by IntelliJ IDEA.
   User: thidas
@@ -5,7 +12,8 @@
   Time: 23:02
   To change this template use File | Settings | File Templates.
 --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,6 +63,39 @@
     </style>
 </head>
 <body>
+<%
+    int trxCount = 0;
+    String transactionTimeStr = "N/A";
+    int scheduledCount = 0;
+    String scheduledTimeStr = "N/A";
+
+    try {
+        InitialContext ic = new InitialContext();
+        ReportLogService reportLogService = (ReportLogService) ic.lookup("lk.thidas.app.core.service.ReportLogService");
+
+        ReportLog transactionReport = reportLogService.getLatestTransactionCountReport();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+        LocalDateTime trxReportTime = null;
+        if (transactionReport != null) {
+            trxCount = transactionReport.getRecordCount();
+            trxReportTime = transactionReport.getGeneratedAt();
+            transactionTimeStr = trxReportTime.format(formatter);
+        }
+
+        ReportLog scheduledReport = reportLogService.getLatestScheduledTransactionsCountReport();
+        LocalDateTime scheduledReportTime = null;
+        if (scheduledReport != null) {
+            scheduledCount = scheduledReport.getRecordCount();
+            scheduledReportTime = scheduledReport.getGeneratedAt();
+            scheduledTimeStr = scheduledReportTime.format(formatter);
+        }
+
+    } catch (NamingException e) {
+        e.printStackTrace();
+    }
+
+%>
 <div class="flex min-h-screen flex-col text-[var(--text-primary)]">
     <%@include file="../components/adminNavigation.jsp" %>
     <main class="flex-grow bg-[var(--background-color)] p-6 md:p-10">
@@ -64,17 +105,19 @@
                 <p class="text-[var(--text-secondary)] mt-1">Manage core banking system operations.</p>
             </div>
             <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    <a href="${pageContext.request.contextPath}/admin/create-account.jsp" class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
-                        <div class="rounded-full bg-blue-100 p-3 text-[var(--primary-color)]">
-                            <i class="material-icons">add_circle_outline</i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-semibold text-left text-[var(--text-primary)]">Create New
-                                Account</h3>
-                            <p class="text-sm text-left text-[var(--text-secondary)]">Open a new customer account.</p>
-                        </div>
-                    </a>
-                <a href="${pageContext.request.contextPath}/admin/transaction-history.jsp" class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
+                <a href="${pageContext.request.contextPath}/admin/create-account.jsp"
+                   class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
+                    <div class="rounded-full bg-blue-100 p-3 text-[var(--primary-color)]">
+                        <i class="material-icons">add_circle_outline</i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-left text-[var(--text-primary)]">Create New
+                            Account</h3>
+                        <p class="text-sm text-left text-[var(--text-secondary)]">Open a new customer account.</p>
+                    </div>
+                </a>
+                <a href="${pageContext.request.contextPath}/admin/transaction-history.jsp"
+                   class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
                     <div class="rounded-full bg-green-100 p-3 text-[var(--secondary-color)]">
                         <i class="material-icons">receipt_long</i>
                     </div>
@@ -83,7 +126,8 @@
                         <p class="text-sm text-left text-[var(--text-secondary)]">Access detailed transaction data.</p>
                     </div>
                 </a>
-                <a href="account-management.jsp" class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
+                <a href="account-management.jsp"
+                   class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
                     <div class="rounded-full bg-blue-100 p-3 text-[var(--primary-color)]">
                         <i class="material-icons">manage_accounts</i>
                     </div>
@@ -117,10 +161,13 @@
                                 <div>
                                     <p class="text-sm font-medium text-[var(--text-secondary)]">Daily Transaction
                                         Count</p>
-                                    <p class="text-2xl font-bold text-[var(--text-primary)]">12,543</p>
+                                    <p class="text-2xl font-bold text-[var(--text-primary)]"><%= trxCount %>
+                                    </p>
                                 </div>
                             </div>
-                            <p class="mt-4 text-xs text-[var(--text-secondary)]">As of last batch run: 1 hour ago</p>
+                            <p class="mt-4 text-xs text-[var(--text-secondary)]">As of last batch
+                                run: <%= transactionTimeStr %>
+                            </p>
                         </div>
                         <div class="rounded-lg border border-[var(--border-color)] bg-green-50/50 p-5">
                             <div class="flex items-center gap-4">
@@ -143,10 +190,13 @@
                                 <div>
                                     <p class="text-sm font-medium text-[var(--text-secondary)]">Scheduled
                                         Transactions</p>
-                                    <p class="text-2xl font-bold text-[var(--text-primary)]">4,210</p>
+                                    <p class="text-2xl font-bold text-[var(--text-primary)]"><%= scheduledCount %>
+                                    </p>
                                 </div>
                             </div>
-                            <p class="mt-4 text-xs text-[var(--text-secondary)]">Updates pending for next 24 hours</p>
+                            <p class="mt-4 text-xs text-[var(--text-secondary)]">As of last batch
+                                run: <%= scheduledTimeStr %>
+                            </p>
                         </div>
                     </div>
                     <div class="mt-8">
