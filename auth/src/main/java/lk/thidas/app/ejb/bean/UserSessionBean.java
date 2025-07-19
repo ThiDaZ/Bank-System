@@ -1,16 +1,24 @@
 package lk.thidas.app.ejb.bean;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
+import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import lk.thidas.app.core.exception.AccountCreateException;
 import lk.thidas.app.core.model.User;
 import lk.thidas.app.core.service.UserService;
+
+import java.util.logging.Logger;
 
 @Stateless
 public class UserSessionBean implements UserService {
 
     @PersistenceContext
     private EntityManager em;
+
+    Logger logger = Logger.getLogger(UserSessionBean.class.getName());
 
     @Override
     public User getUserByUsername(String username) {
@@ -25,10 +33,30 @@ public class UserSessionBean implements UserService {
         return null;
     }
 
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
-    public void addUser(User user) {
+    public User addUser(String username, String password) throws AccountCreateException {
+        logger.info("Adding user with username: " + username);
 
+        if (username == null || password == null) {
+            throw new AccountCreateException("Username and password cannot be null");
+        }
+
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(password);
+
+        try {
+            em.persist(user);
+            logger.info("User added successfully with username: " + username);
+            return user;
+        } catch (EntityExistsException e) {
+            throw new AccountCreateException("User already exists with username: " + username);
+        } catch (Exception e) {
+            throw new AccountCreateException("Failed to add user: " + e.getMessage());
+        }
     }
+
 
     @Override
     public void updateUser(User user) {
@@ -42,11 +70,11 @@ public class UserSessionBean implements UserService {
 
     @Override
     public boolean validateUser(String username, String password) {
-            User user = em.createNamedQuery("User.findByUsernameAndPassword", User.class)
-                    .setParameter("username", username)
-                    .setParameter("password", password)
-                    .getSingleResult();
+        User user = em.createNamedQuery("User.findByUsernameAndPassword", User.class)
+                .setParameter("username", username)
+                .setParameter("password", password)
+                .getSingleResult();
 
-            return user != null;
+        return user != null;
     }
 }

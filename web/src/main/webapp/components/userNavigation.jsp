@@ -10,7 +10,7 @@
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
                href="${pageContext.request.contextPath}/user/transaction-history.jsp">Transactions</a>
             <a class="text-[var(--text-secondary)] hover:text-[var(--secondary-color)] transition-colors"
-               href="#">Reports</a>
+               href="${pageContext.request.contextPath}/user/schedule-history.jsp">Schedule</a>
         </nav>
         <div class="flex items-center gap-4">
             <a href="${pageContext.request.contextPath}/logout">

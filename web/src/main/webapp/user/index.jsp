@@ -19,6 +19,7 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Core Bank Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap"
@@ -103,7 +104,9 @@
                     <div class="rounded-lg bg-[var(--card-background)] p-6 shadow-md">
                         <h3 class="text-xl font-semibold text-[var(--text-primary)] mb-4">Customer Actions</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                            <div class="group flex items-center gap-4 rounded-lg p-4 transition-colors hover:bg-gray-50">
+
+                            <a href="${pageContext.request.contextPath}/user/account.jsp"
+                               class="group flex items-center gap-4 rounded-lg p-4 transition-colors hover:bg-gray-50">
                                 <div class="flex-shrink-0">
                                     <div class="w-12 h-12 bg-cover bg-center rounded-full"
                                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAoMlBdbCD_x4owsHUlFZIhVqvI0Hdll-Vl4SEna620p1UV-XFw3N7g-B3uGNlGd8VxJgS_OGdU_2fjW6r42dfl5Z6L2vGuwXUDTHv4VHuy2vyTrSA26Tsy_mmi2-XqKfU8Lx6SrGXSQC859ahr5PbZfUCUKVlHYCOfHH9jpKS0-sLtXbQgKsFFZL5PMMJD4I1gaiN0Stack3Yotdz-lPLgskRzYf0xswsYDRJVFISQD6HGYWr0espefKzM2RMirR8CJkpz8_CS2qc");'></div>
@@ -112,12 +115,14 @@
                                     <h4 class="text-base font-bold text-[var(--primary-color)]">View Account</h4>
                                     <p class="mt-1 text-sm text-[var(--text-secondary)]">Check balance and details.</p>
                                 </div>
-                                <a class="flex items-center text-sm font-semibold text-[var(--secondary-color)] hover:opacity-80 transition-opacity"
-                                   href="${pageContext.request.contextPath}/user/account.jsp">
+                                <div class="flex items-center text-sm font-semibold text-[var(--secondary-color)] hover:opacity-80 transition-opacity"
+                                >
                                     <i class="material-icons text-xl">arrow_forward</i>
-                                </a>
-                            </div>
-                            <div class="group flex items-center gap-4 rounded-lg p-4 transition-colors hover:bg-gray-50">
+                                </div>
+                            </a>
+
+                            <a href="${pageContext.request.contextPath}/user/transaction-history.jsp"
+                               class="group flex items-center gap-4 rounded-lg p-4 transition-colors hover:bg-gray-50">
                                 <div class="flex-shrink-0">
                                     <div class="w-12 h-12 bg-cover bg-center rounded-full"
                                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCmAI67pc3GuBUv6EdD6g_fVzBYfRNFpJ7W9ybOS5l_MR8F3zvMuo501IpCs9g75-mw2G2o0_gmk_BPvd3yL4e5MT6X887e6B7Ra9kQDaB-SsnXejG4RztuWSDNSn9NwXuvalhEQX-S3-xkUvAZvIIYkGmwPUiRTEyTchzwUOPgQQLUwKUkbw_SJwaWbPw_bZHi7xaX9cgWg-fejXkaTRwq2HJ-fqyCJ7rRgbX40f1oPq9c1-Q6E4evYSwdnEenAtuySvkNDeiHYbs");'></div>
@@ -126,11 +131,12 @@
                                     <h4 class="text-base font-bold text-[var(--primary-color)]">Transaction History</h4>
                                     <p class="mt-1 text-sm text-[var(--text-secondary)]">Review past transactions.</p>
                                 </div>
-                                <a class="flex items-center text-sm font-semibold text-[var(--secondary-color)] hover:opacity-80 transition-opacity"
-                                   href="${pageContext.request.contextPath}/user/transaction-history.jsp">
+                                <div class="flex items-center text-sm font-semibold text-[var(--secondary-color)] hover:opacity-80 transition-opacity"
+                                >
                                     <i class="material-icons text-xl">arrow_forward</i>
-                                </a>
-                            </div>
+                                </div>
+                            </a>
+
                         </div>
                     </div>
                 </div>

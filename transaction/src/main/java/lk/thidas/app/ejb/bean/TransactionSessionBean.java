@@ -2,11 +2,14 @@ package lk.thidas.app.ejb.bean;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import lk.thidas.app.core.dto.Receipt;
-import lk.thidas.app.core.dto.ScheduleHistory;
-import lk.thidas.app.core.dto.TransactionHistory;
+import lk.thidas.app.core.dto.ReceiptDTO;
+import lk.thidas.app.core.dto.ScheduleHistoryDTO;
+import lk.thidas.app.core.dto.TransactionFullHistoryDTO;
+import lk.thidas.app.core.dto.TransactionHistoryDTO;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.model.*;
@@ -16,9 +19,7 @@ import lk.thidas.app.core.service.TransactionService;
 import lk.thidas.app.core.util.InterestCalculatorUtil;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -38,12 +39,93 @@ public class TransactionSessionBean implements TransactionService {
     private static final Logger logger = Logger.getLogger(TransactionSessionBean.class.getName());
 
     @Override
-    public List<Transactions> allTransactionsRecords() {
-        return em.createNamedQuery("Transactions.findAll", Transactions.class).getResultList();
+    public List<TransactionFullHistoryDTO> allTransactionsRecords() {
+
+        List<Transactions> transactionsList = em.createNamedQuery("Transactions.findAll", Transactions.class).getResultList();
+        List<TransactionFullHistoryDTO> transactionFullHistoryDTOS = new ArrayList<>();
+
+        for (Transactions trx : transactionsList) {
+            TransactionType trxType = trx.getTransactionType();
+
+            if (trxType == TransactionType.INTEREST || trxType == TransactionType.DEPOSIT || trxType == TransactionType.WITHDRAWAL) {
+                Account account = accountService.findAccountById(trx.getAccount().getId());
+
+                TransactionFullHistoryDTO dto = new TransactionFullHistoryDTO();
+                dto.setId(trx.getId().toString());
+                dto.setDateTime(formatDateTime(trx.getTransactionDate()));
+                dto.setAccountName(account.getCustomer().getFirstName() + " " + account.getCustomer().getLastName());
+                dto.setAccountNumber(account.getAccountNumber());
+                dto.setStatus(trx.getTransactionStatus().toString());
+
+                switch (trxType) {
+                    case INTEREST: {
+                        dto.setType("INTEREST");
+                        dto.setAmount("+" + String.format("%.2f", trx.getAmount()));
+                        dto.setCredited(true);
+                        break;
+                    }
+                    case DEPOSIT: {
+                        dto.setType("DEPOSIT");
+                        dto.setAmount("+" + String.format("%.2f", trx.getAmount()));
+                        dto.setCredited(true);
+                        break;
+                    }
+                    case WITHDRAWAL: {
+                        dto.setType("WITHDRAWAL");
+                        dto.setAmount("-" + String.format("%.2f", trx.getAmount()));
+                        dto.setCredited(false);
+                        break;
+                    }
+                }
+
+                transactionFullHistoryDTOS.add(dto);
+
+            } else if (trxType == TransactionType.TRANSFER || trxType == TransactionType.SCHEDULED_TRANSFER) {
+                processTransferLike(transactionFullHistoryDTOS, trx, trxType == TransactionType.SCHEDULED_TRANSFER);
+            }
+        }
+
+        return transactionFullHistoryDTOS;
     }
 
+    private void processTransferLike(List<TransactionFullHistoryDTO> list, Transactions trx, boolean isScheduled) {
+        Account from = accountService.findAccountById(trx.getAccountFrom().getId());
+        Account to = accountService.findAccountById(trx.getAccountTo().getId());
+        String type = isScheduled ? "SCHEDULED_TRANSFER" : "TRANSFER";
+
+        // Sender (debit)
+        TransactionFullHistoryDTO debit = new TransactionFullHistoryDTO();
+        debit.setId(trx.getId().toString());
+        debit.setDateTime(formatDateTime(trx.getTransactionDate()));
+        debit.setType(type);
+        debit.setAccountName(from.getCustomer().getFirstName() + " " + from.getCustomer().getLastName());
+        debit.setAccountNumber(from.getAccountNumber());
+        debit.setAmount("-" + String.format("%.2f", trx.getAmount()));
+        debit.setStatus(trx.getTransactionStatus().toString());
+        debit.setCredited(false);
+        list.add(debit);
+
+        // Receiver (credit)
+        TransactionFullHistoryDTO credit = new TransactionFullHistoryDTO();
+        credit.setId(trx.getId().toString());
+        credit.setDateTime(formatDateTime(trx.getTransactionDate()));
+        credit.setType(type);
+        credit.setAccountName(to.getCustomer().getFirstName() + " " + to.getCustomer().getLastName());
+        credit.setAccountNumber(to.getAccountNumber());
+        credit.setAmount("+" + String.format("%.2f", trx.getAmount()));
+        credit.setStatus(trx.getTransactionStatus().toString());
+        credit.setCredited(true);
+        list.add(credit);
+    }
+
+    private String formatDateTime(LocalDateTime dateTime) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return dateTime.format(formatter);
+    }
+
+
     @Override
-    public List<TransactionHistory> allTransactionsRecordsByUserName(String username) {
+    public List<TransactionHistoryDTO> allTransactionsRecordsByUserName(String username) {
 
         Customer customer = customerService.getCustomerByUsername(username);
         Account account = accountService.getAccountByCustomerID(customer.getId());
@@ -51,10 +133,10 @@ public class TransactionSessionBean implements TransactionService {
         List<Transactions> transactionsList = em.createNamedQuery("Transaction.findRecordsByAccount", Transactions.class)
                 .setParameter("account", account).getResultList();
 
-        List<TransactionHistory> trxRecordList = new ArrayList<>();
+        List<TransactionHistoryDTO> trxRecordList = new ArrayList<>();
 
         for (Transactions trx : transactionsList) {
-            TransactionHistory trxHistory = new TransactionHistory();
+            TransactionHistoryDTO trxHistory = new TransactionHistoryDTO();
             trxHistory.setId(trx.getId().toString());
             trxHistory.setAmount(trx.getTransactionStatus().toString());
 
@@ -89,8 +171,23 @@ public class TransactionSessionBean implements TransactionService {
         return trxRecordList;
     }
 
+    private void processTransferLike(TransactionHistoryDTO trxHistory, Transactions trx, Account account, boolean isScheduled) {
+
+        String type = isScheduled ? "SCHEDULED_TRANSFER" : "TRANSFER";
+        trxHistory.setType(type);
+
+        boolean isSender = trx.getAccount().getId().equals(account.getId());
+        String amount = (isSender ? "-" : "+") + String.valueOf(trx.getAmount());
+        trxHistory.setAmount(amount);
+        trxHistory.setCredited(!isSender);
+
+        Account otherAccount = isSender ? trx.getAccountTo() : trx.getAccountFrom();
+        String recipient = otherAccount.getCustomer().getFirstName() + " " + otherAccount.getCustomer().getLastName();
+        trxHistory.setDescription((isSender ? "TO " : "FROM ") + recipient.toUpperCase());
+    }
+
     @Override
-    public List<ScheduleHistory> allScheduledRecordsByUserName(String username) {
+    public List<ScheduleHistoryDTO> allScheduledRecordsByUserName(String username) {
 
         Customer customer = customerService.getCustomerByUsername(username);
         Account account = accountService.getAccountByCustomerID(customer.getId());
@@ -99,10 +196,10 @@ public class TransactionSessionBean implements TransactionService {
                 em.createNamedQuery("ScheduledTransactions.findByAccount", ScheduledTransactions.class)
                         .setParameter("account", account).getResultList();
 
-        List<ScheduleHistory> scheduledRecordsList = new ArrayList<>();
+        List<ScheduleHistoryDTO> scheduledRecordsList = new ArrayList<>();
 
         for (ScheduledTransactions scheduled : scheduledTransactionsList) {
-            ScheduleHistory scheduledRecord = new ScheduleHistory();
+            ScheduleHistoryDTO scheduledRecord = new ScheduleHistoryDTO();
 
             Customer recipient = em.find(Account.class, scheduled.getAccountTo().getId()).getCustomer();
 
@@ -118,23 +215,9 @@ public class TransactionSessionBean implements TransactionService {
         return scheduledRecordsList;
     }
 
-    private void processTransferLike(TransactionHistory trxHistory, Transactions trx, Account account, boolean isScheduled) {
-        String type = isScheduled ? "SCHEDULED_TRANSFER" : "TRANSFER";
-        trxHistory.setType(type);
-
-        boolean isSender = trx.getAccount().getId().equals(account.getId());
-        String amount = (isSender ? "-" : "+") + String.valueOf(trx.getAmount());
-        trxHistory.setAmount(amount);
-        trxHistory.setCredited(!isSender);
-
-        Account otherAccount = isSender ? trx.getAccountTo() : trx.getAccountFrom();
-        String recipient = otherAccount.getCustomer().getFirstName() + " " + otherAccount.getCustomer().getLastName();
-        trxHistory.setDescription((isSender ? "TO " : "FROM ") + recipient.toUpperCase());
-    }
-
 
     @Override
-    public Receipt transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
+    public ReceiptDTO transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
 
         if (fromAccountNum == null || toAccountNum == null || fromAccountNum.isBlank() || toAccountNum.isBlank()) {
             throw new IllegalArgumentException("Account numbers must not be null or empty");
@@ -163,7 +246,7 @@ public class TransactionSessionBean implements TransactionService {
 
         String recipient = accountTo.getCustomer().getFirstName() + " " + accountTo.getCustomer().getLastName();
 
-        Receipt receipt = new Receipt();
+        ReceiptDTO receipt = new ReceiptDTO();
         receipt.setReceiptId(trx.getId());
         receipt.setAmount(amount);
         receipt.setAccountNumber(accountTo.getAccountNumber());
@@ -222,6 +305,27 @@ public class TransactionSessionBean implements TransactionService {
             }
         } else {
             logger.warning("Account inactive: " + account.getAccountNumber());
+        }
+    }
+
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
+    @Override
+    public void depositMoney(String accountNum, double amount) throws AccountNotFoundException {
+        try {
+            accountService.creditAccount(accountNum, amount);
+
+            Transactions trx = new Transactions();
+            trx.setTransactionType(TransactionType.DEPOSIT);
+            trx.setTransactionStatus(TransactionStatus.SUCCESS);
+            trx.setAmount(amount);
+            trx.setAccount(accountService.findAccountByNum(accountNum));
+
+            em.persist(trx);
+
+            logger.info("Deposit successful and transaction recorded.");
+
+        } catch (AccountNotFoundException e) {
+            throw new AccountNotFoundException("Account not found with account number: " + accountNum);
         }
     }
 }

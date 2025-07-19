@@ -19,19 +19,16 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title> Core Bank Account Details</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
           rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <style type="text/tailwindcss">
         :root {
             --primary-blue: #003366;
-            --primary-blue-hover: #002244;
-            --primary-green: #009688;
-            --primary-red: #960000;
-            --primary-yellow: #9e9e00;
             --secondary-green: #4CAF50;
             --secondary-red: #af4c4c;
             --secondary-yellow: #afa74c;
@@ -41,7 +38,6 @@
             --text-color: #333;
             --card-background: #ffffff;
             --border-color: #D1D5DB;
-            --footer-bg: #ffffff;
             --card-bg: #ffffff;
             --text-primary: #111827;
             --text-secondary: #4B5563;
@@ -161,7 +157,11 @@
                         </div>
                         <div class="sm:col-span-1">
                             <dt class="text-sm font-medium text-gray-500">Interest Earned (YTD)</dt>
-                            <dd class="mt-1 text-base font-semibold text-[var(--text-color)]">$125.50</dd>
+                            <dd class="mt-1 text-base font-semibold text-[var(--text-color)]">
+                                <fmt:formatNumber
+                                        value="${account.earnedInterest}" type="currency" currencySymbol="Rs."
+                                        maxFractionDigits="2" minFractionDigits="2"/>
+                            </dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm font-medium text-gray-500">Mailing Address</dt>
@@ -181,11 +181,6 @@
             </div>
         </div>
     </main>
-    <footer class="bg-[var(--footer-bg)] mt-auto">
-        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <p class="text-center text-sm text-gray-500">© 2024 BankPro. All rights reserved.</p>
-        </div>
-    </footer>
 </div>
 </body>
 </html>

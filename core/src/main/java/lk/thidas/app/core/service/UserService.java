@@ -7,7 +7,7 @@ import lk.thidas.app.core.model.User;
 public interface UserService {
     User getUserByUsername(String username);
     User getUserById(Long id);
-    void addUser(User user);
+    User addUser(String username, String password);
     void updateUser(User user);
     void deleteUser(Long id);
     boolean validateUser(String username, String password);

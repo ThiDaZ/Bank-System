@@ -2,17 +2,17 @@ package lk.thidas.app.core.dto;
 
 import java.io.Serializable;
 
-public class TransactionHistory implements Serializable {
+public class TransactionFullHistoryDTO implements Serializable {
     private String id;
-    private String date;
-    private String time;
-    private String description;
+    private String dateTime;
+    private String accountName;
+    private String accountNumber;
     private String type;
     private String amount;
     private String status;
     private boolean credited;
 
-    public TransactionHistory() {
+    public TransactionFullHistoryDTO() {
     }
 
     public String getId() {
@@ -23,28 +23,28 @@ public class TransactionHistory implements Serializable {
         this.id = id;
     }
 
-    public String getDate() {
-        return date;
+    public String getDateTime() {
+        return dateTime;
     }
 
-    public void setDate(String date) {
-        this.date = date;
+    public void setDateTime(String dateTime) {
+        this.dateTime = dateTime;
     }
 
-    public String getTime() {
-        return time;
+    public String getAccountName() {
+        return accountName;
     }
 
-    public void setTime(String time) {
-        this.time = time;
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
     }
 
-    public String getDescription() {
-        return description;
+    public String getAccountNumber() {
+        return accountNumber;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
     }
 
     public String getType() {

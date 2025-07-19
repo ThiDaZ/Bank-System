@@ -8,7 +8,7 @@
 <%@ page import="lk.thidas.app.core.service.AccountService" %>
 <%@ page import="lk.thidas.app.core.service.CustomerService" %>
 <%@ page import="lk.thidas.app.core.model.Customer" %>
-<%@ page import="lk.thidas.app.core.dto.ScheduleHistory" %>
+<%@ page import="lk.thidas.app.core.dto.ScheduleHistoryDTO" %>
 <%--
   Created by IntelliJ IDEA.
   User: thidas
@@ -21,6 +21,8 @@
 <head>
     <meta charset="utf-8"/>
     <meta charset="utf-8"/>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
+
     <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
     <link as="style"
           href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
@@ -74,7 +76,7 @@
     try {
         InitialContext ic = new InitialContext();
         TransactionService transactionService = (TransactionService) ic.lookup("lk.thidas.app.core.service.TransactionService");
-        List<ScheduleHistory> scheduledList = transactionService.allScheduledRecordsByUserName(request.getUserPrincipal().getName());
+        List<ScheduleHistoryDTO> scheduledList = transactionService.allScheduledRecordsByUserName(request.getUserPrincipal().getName());
 
         CustomerService customerService = (CustomerService) ic.lookup("lk.thidas.app.core.service.CustomerService");
         Customer customer = customerService.getCustomerByUsername(request.getUserPrincipal().getName());
@@ -144,7 +146,7 @@
                                     </td>
                                     <td class="px-6 py-5 whitespace-nowrap text-slate-700">
                                         <span>
-                                            ${schedule.scheduledDate}, ${schedule.scheduledTime}
+                                            ${schedule.scheduledDate} ${schedule.scheduledTime}
                                         </span>
                                     </td>
                                     <td class="px-6 py-5 whitespace-nowrap text-right">

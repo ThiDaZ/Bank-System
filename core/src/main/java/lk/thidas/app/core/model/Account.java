@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @NamedQueries({
         @NamedQuery(name = "Account.findByAccountNum", query = "SELECT a FROM Account a WHERE a.accountNumber = :accountNumber"),
         @NamedQuery(name = "Account.findByCustomerId", query = "SELECT a FROM Account a WHERE a.customer.id = :customerId"),
-        @NamedQuery(name = "Account.findAll", query = "SELECT a FROM Account a"),
+        @NamedQuery(name = "Account.findAll", query = "SELECT a FROM Account a ORDER BY a.createdAt DESC"),
         @NamedQuery(name = "Account.changeStatus", query = "UPDATE Account a SET a.accountStatus = :accountStatus WHERE a.id = :accountId"),
 })
 public class Account implements Serializable {

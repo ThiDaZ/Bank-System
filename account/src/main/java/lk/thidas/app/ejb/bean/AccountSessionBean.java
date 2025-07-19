@@ -1,27 +1,48 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
+import lk.thidas.app.core.dto.AccountListDTO;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
-import lk.thidas.app.core.model.Account;
-import lk.thidas.app.core.model.AccountStatus;
-import lk.thidas.app.core.model.InterestRates;
-import lk.thidas.app.core.model.InterestType;
+import lk.thidas.app.core.model.*;
 import lk.thidas.app.core.service.AccountService;
+import lk.thidas.app.core.service.TransactionService;
+import lk.thidas.app.core.util.AccountNumberGenerator;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
+import static lk.thidas.app.core.util.AccountNumberGenerator.generateUniqueAccountNumber;
+
 @Stateless
 public class AccountSessionBean implements AccountService {
+
+    @EJB
+    private TransactionService transactionService;
 
     @PersistenceContext
     private EntityManager em;
 
     private static final Logger logger = Logger.getLogger(AccountSessionBean.class.getName());
+
+    @Override
+    public Account findAccountById(Long id) throws AccountNotFoundException {
+
+        try {
+            return em.find(Account.class, id);
+        }catch (NoResultException e){
+            logger.warning("Account not found with id: " + id);
+            throw new AccountNotFoundException("Account not found with id: " + id);
+        }
+    }
 
     @Override
     public Account findAccountByNum(String accountNum) throws AccountNotFoundException {
@@ -53,8 +74,56 @@ public class AccountSessionBean implements AccountService {
     }
 
     @Override
-    public void createAccount(Account account) {
-        em.persist(account);
+    public List<AccountListDTO> getAllAccountListDTO() {
+
+        List<Account> accounts = getAllAccount();
+
+        List<AccountListDTO> accountListDTOS = new ArrayList<>();
+
+        for (Account account : accounts) {
+            AccountListDTO accountListDTO = new AccountListDTO();
+            accountListDTO.setId(account.getId().toString());
+            accountListDTO.setAccountNo(account.getAccountNumber());
+            accountListDTO.setFullName(account.getCustomer().getFirstName() + " " + account.getCustomer().getLastName());
+            accountListDTO.setInterestEarned(account.getEarnedInterest());
+            accountListDTO.setBalance(account.getBalance());
+            accountListDTO.setStatus(account.getAccountStatus().toString());
+            accountListDTOS.add(accountListDTO);
+        }
+
+        return accountListDTOS;
+    }
+
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
+    @Override
+    public Account createAccount(Customer customer, double openingBalance) throws AccountNotFoundException {
+
+        if (customer == null || openingBalance <= 0) {
+            throw new AccountNotFoundException("Customer must not be null and opening balance must be greater than 0");
+        }
+
+        try{
+            String newAccountNumber = AccountNumberGenerator.generateUniqueAccountNumber(em);
+
+            Account account = new Account();
+            account.setCustomer(customer);
+            account.setAccountNumber(newAccountNumber);
+            account.setBalance(0);
+            account.setAccountStatus(AccountStatus.INACTIVE);
+            account.setCreatedAt(LocalDateTime.now());
+            em.persist(account);
+
+            transactionService.depositMoney(account.getAccountNumber(), openingBalance);
+
+            Account updateAccount = em.find(Account.class, account.getId());
+            updateAccount.setAccountStatus(AccountStatus.ACTIVE);
+            em.merge(updateAccount);
+
+            return updateAccount;
+        }catch (Exception e){
+            logger.warning("Failed to create account: " + e.getMessage());
+            throw new AccountNotFoundException("Failed to create account: " + e.getMessage());
+        }
     }
 
     @Override
@@ -80,6 +149,7 @@ public class AccountSessionBean implements AccountService {
         return interestRates.getRate();
     }
 
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public void creditAccount(String accountNum, double amount) throws AccountNotFoundException {
         logger.info("Crediting account: " + accountNum + " with amount: " + amount);
@@ -89,6 +159,7 @@ public class AccountSessionBean implements AccountService {
         logger.info("Account credited successfully");
     }
 
+    @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public void debitAccount(String accountNum, double amount) throws InsufficientFundsException, AccountNotFoundException {
         logger.info("Debiting account: " + accountNum + " with amount: " + amount);

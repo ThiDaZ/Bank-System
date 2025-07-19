@@ -2,7 +2,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ page import="javax.naming.InitialContext" %>
 <%@ page import="javax.naming.NamingException" %>
-<%@ page import="lk.thidas.app.core.dto.TransactionHistory" %>
+<%@ page import="lk.thidas.app.core.dto.TransactionHistoryDTO" %>
 <%@ page import="java.util.List" %>
 <%@ page import="lk.thidas.app.core.service.TransactionService" %>
 <%@ page import="lk.thidas.app.core.model.Account" %>
@@ -20,14 +20,12 @@
 <html>
 <head>
     <meta charset="utf-8"/>
-    <meta charset="utf-8"/>
-    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-    <link as="style"
-          href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
-          onload="this.rel='stylesheet'" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <title>Core Bank Transactions History</title>
-    <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
+    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap"
+          rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <style type="text/tailwindcss">
         :root {
@@ -40,27 +38,10 @@
             --border-color: #D1D5DB;
         }
 
-        .status-pill {
-            @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium;
-        }
-
-        .status-completed {
-            @apply bg-green-100 text-green-800;
-        }
-
-        .status-pending {
-            @apply bg-amber-100 text-amber-800;
-        }
-
-        .status-failed {
-            @apply bg-rose-100 text-rose-800;
-        }
-
         body {
             font-family: "Manrope", sans-serif;
             background-color: var(--background-color);
         }
-
 
     </style>
 </head>
@@ -70,7 +51,7 @@
     try {
         InitialContext ic = new InitialContext();
         TransactionService transactionService = (TransactionService) ic.lookup("lk.thidas.app.core.service.TransactionService");
-        List<TransactionHistory> trxList = transactionService.allTransactionsRecordsByUserName(request.getUserPrincipal().getName());
+        List<TransactionHistoryDTO> trxList = transactionService.allTransactionsRecordsByUserName(request.getUserPrincipal().getName());
 
         CustomerService customerService = (CustomerService) ic.lookup("lk.thidas.app.core.service.CustomerService");
         Customer customer = customerService.getCustomerByUsername(request.getUserPrincipal().getName());
@@ -87,8 +68,8 @@
 
 %>
 <div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
+    <%@include file="../components/userNavigation.jsp" %>
     <div class="layout-container flex h-full grow flex-col">
-        <%@include file="../components/userNavigation.jsp" %>
         <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
             <div class="max-w-7xl mx-auto">
 
@@ -142,14 +123,13 @@
                                     <td class="px-6 py-5 whitespace-nowrap text-slate-700">${trx.type}</td>
                                     <td class="px-6 py-5 whitespace-nowrap text-right">
                                         <c:if test="${trx.credited}">
-                                            <span class="font-medium text-green-700">${trx.amount}</span>
+                                            <span class="font-bold text-green-700">${trx.amount}</span>
                                         </c:if>
                                         <c:if test="${not trx.credited}">
-                                            <span class="font-medium text-red-700">${trx.amount}</span>
+                                            <span class="font-bold text-red-700">${trx.amount}</span>
                                         </c:if>
                                     </td>
                                 </tr>
-
                             </c:forEach>
                             </tbody>
                         </table>

@@ -6,9 +6,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lk.thidas.app.core.dto.ScheduleHistory;
-import lk.thidas.app.core.dto.TransactionHistory;
-import lk.thidas.app.core.model.Transactions;
+import lk.thidas.app.core.dto.AccountListDTO;
+import lk.thidas.app.core.model.Account;
 import lk.thidas.app.core.service.AccountService;
 import lk.thidas.app.core.service.CustomerService;
 import lk.thidas.app.core.service.TransactionService;
@@ -31,18 +30,14 @@ public class Test extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        List<ScheduleHistory> transactions = transactionService.allScheduledRecordsByUserName("Bobby");
-        for (ScheduleHistory trxHistory : transactions) {
-            System.out.println(
-                    "-------------------------" +
-                            "\nID: " + trxHistory.getId() +
-                            "\nDATE: " + trxHistory.getScheduledDate() +
-                            "\nTIME: " + trxHistory.getScheduledTime() +
-                            "\nRECIPIENT: " + trxHistory.getRecipient() +
-                            "\nSTATUS: " + trxHistory.getStatus() +
-                            "\nAMOUNT: " + trxHistory.getAmount()
-            );
-        }
+       List<AccountListDTO> accountList = accountService.getAllAccountListDTO();
+       System.out.println(accountList);
+       for(AccountListDTO account:accountList){
+           System.out.println(account.getAccountNo());
+           System.out.println(account.getFullName());
+           System.out.println(account.getBalance());
+
+       }
 
 
     }

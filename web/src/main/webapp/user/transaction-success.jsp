@@ -1,4 +1,4 @@
-<%@ page import="lk.thidas.app.core.dto.Receipt" %>
+<%@ page import="lk.thidas.app.core.dto.ReceiptDTO" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%--
   Created by IntelliJ IDEA.
@@ -16,6 +16,7 @@
     <link as="style"
           href="https://fonts.googleapis.com/css2?display=swap&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900&amp;family=Public+Sans%3Awght%40400%3B500%3B700%3B900"
           onload="this.rel='stylesheet'" rel="stylesheet"/>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <title>Transaction Successful</title>
     <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
@@ -70,7 +71,7 @@
 <body class="bg-[var(--background-color)]" style='font-family: "Public Sans", "Noto Sans", sans-serif;'>
 
 <%
-    Receipt receipt = (Receipt) session.getAttribute("receipt");
+    ReceiptDTO receipt = (ReceiptDTO) session.getAttribute("receipt");
     String masked = "****-****-*" + receipt.getAccountNumber().substring(receipt.getAccountNumber().length() - 4);
 %>
 
