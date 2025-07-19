@@ -18,6 +18,7 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Core bank Full Transaction List</title>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
     <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -39,7 +40,7 @@
         }
 
         body {
-            font-family: 'Public Sans', sans-serif;
+            font-family: "Manrope", sans-serif;
             background-color: var(--background-color);
             color: var(--text-primary);
         }
