@@ -36,6 +36,13 @@ public class SchedulerTransactionBean implements SchedulerTransactionService {
 
 
     @Override
+    public Integer getTodayScheduledTransactionsCount() {
+        return em.createNamedQuery("ScheduledTransactions.countTodayScheduledTransactions", Integer.class)
+                .setParameter("scheduledStatus", ScheduledStatus.SCHEDULED)
+                .getSingleResult();
+    }
+
+    @Override
     public void scheduleTransaction(LocalDateTime dateTime, String toAccount, String fromAccount, double amount) {
 
         System.out.println("Scheduling transaction for date: " + dateTime + " from account: " + fromAccount + " to account: " + toAccount + " amount: " + amount);
@@ -77,9 +84,9 @@ public class SchedulerTransactionBean implements SchedulerTransactionService {
             try {
                 System.out.println(
                         "TO ACCOUNT :"
-                        + scheduled.getAccountTo().getAccountNumber()
-                        + ", FROM ACCOUNT"
-                        + scheduled.getAccountFrom().getAccountNumber()
+                                + scheduled.getAccountTo().getAccountNumber()
+                                + ", FROM ACCOUNT"
+                                + scheduled.getAccountFrom().getAccountNumber()
                 );
                 transactionService.scheduleTransfer(scheduled.getAccountFrom(), scheduled.getAccountTo(), scheduled.getAmount());
                 scheduled.setScheduledStatus(ScheduledStatus.COMPLETED);
