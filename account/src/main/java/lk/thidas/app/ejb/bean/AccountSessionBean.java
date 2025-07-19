@@ -34,6 +34,17 @@ public class AccountSessionBean implements AccountService {
     private static final Logger logger = Logger.getLogger(AccountSessionBean.class.getName());
 
     @Override
+    public Account findAccountById(Long id) throws AccountNotFoundException {
+
+        try {
+            return em.find(Account.class, id);
+        }catch (NoResultException e){
+            logger.warning("Account not found with id: " + id);
+            throw new AccountNotFoundException("Account not found with id: " + id);
+        }
+    }
+
+    @Override
     public Account findAccountByNum(String accountNum) throws AccountNotFoundException {
         try {
             return em.createNamedQuery("Account.findByAccountNum", Account.class)

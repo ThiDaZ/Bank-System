@@ -73,7 +73,7 @@
                             <p class="text-sm text-left text-[var(--text-secondary)]">Open a new customer account.</p>
                         </div>
                     </a>
-                <button class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
+                <a href="${pageContext.request.contextPath}/admin/transaction-history.jsp" class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
                     <div class="rounded-full bg-green-100 p-3 text-[var(--secondary-color)]">
                         <i class="material-icons">receipt_long</i>
                     </div>
@@ -81,7 +81,7 @@
                         <h3 class="text-lg font-semibold text-left text-[var(--text-primary)]">View Transactions</h3>
                         <p class="text-sm text-left text-[var(--text-secondary)]">Access detailed transaction data.</p>
                     </div>
-                </button>
+                </a>
                 <a href="account-management.jsp" class="flex items-center gap-3 rounded-lg bg-[var(--card-background)] p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2">
                     <div class="rounded-full bg-blue-100 p-3 text-[var(--primary-color)]">
                         <i class="material-icons">manage_accounts</i>

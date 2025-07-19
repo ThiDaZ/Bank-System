@@ -2,7 +2,7 @@ package lk.thidas.app.core.dto;
 
 import java.io.Serializable;
 
-public class ScheduleHistory implements Serializable {
+public class ScheduleHistoryDTO implements Serializable {
     private String id;
     private String scheduledDate;
     private String scheduledTime;
@@ -10,7 +10,7 @@ public class ScheduleHistory implements Serializable {
     private String amount;
     private String recipient;
 
-    public ScheduleHistory() {
+    public ScheduleHistoryDTO() {
     }
 
     public String getId() {

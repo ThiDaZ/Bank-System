@@ -1,4 +1,4 @@
-<%@ page import="lk.thidas.app.core.dto.Receipt" %>
+<%@ page import="lk.thidas.app.core.dto.ReceiptDTO" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%--
   Created by IntelliJ IDEA.
@@ -70,7 +70,7 @@
 <body class="bg-[var(--background-color)]" style='font-family: "Public Sans", "Noto Sans", sans-serif;'>
 
 <%
-    Receipt receipt = (Receipt) session.getAttribute("receipt");
+    ReceiptDTO receipt = (ReceiptDTO) session.getAttribute("receipt");
     String masked = "****-****-*" + receipt.getAccountNumber().substring(receipt.getAccountNumber().length() - 4);
 %>
 

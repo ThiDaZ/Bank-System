@@ -12,6 +12,7 @@ import java.util.List;
 
 @Remote
 public interface AccountService {
+    Account findAccountById(Long id) throws AccountNotFoundException;
     Account findAccountByNum(String accountNum) throws AccountNotFoundException;
     Account getAccountByCustomerID(Long customerId);
     List<Account> getAllAccount();

@@ -2,7 +2,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ page import="javax.naming.InitialContext" %>
 <%@ page import="javax.naming.NamingException" %>
-<%@ page import="lk.thidas.app.core.dto.TransactionHistory" %>
+<%@ page import="lk.thidas.app.core.dto.TransactionHistoryDTO" %>
 <%@ page import="java.util.List" %>
 <%@ page import="lk.thidas.app.core.service.TransactionService" %>
 <%@ page import="lk.thidas.app.core.model.Account" %>
@@ -70,7 +70,7 @@
     try {
         InitialContext ic = new InitialContext();
         TransactionService transactionService = (TransactionService) ic.lookup("lk.thidas.app.core.service.TransactionService");
-        List<TransactionHistory> trxList = transactionService.allTransactionsRecordsByUserName(request.getUserPrincipal().getName());
+        List<TransactionHistoryDTO> trxList = transactionService.allTransactionsRecordsByUserName(request.getUserPrincipal().getName());
 
         CustomerService customerService = (CustomerService) ic.lookup("lk.thidas.app.core.service.CustomerService");
         Customer customer = customerService.getCustomerByUsername(request.getUserPrincipal().getName());

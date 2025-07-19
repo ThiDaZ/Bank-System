@@ -8,7 +8,7 @@
 <%@ page import="lk.thidas.app.core.service.AccountService" %>
 <%@ page import="lk.thidas.app.core.service.CustomerService" %>
 <%@ page import="lk.thidas.app.core.model.Customer" %>
-<%@ page import="lk.thidas.app.core.dto.ScheduleHistory" %>
+<%@ page import="lk.thidas.app.core.dto.ScheduleHistoryDTO" %>
 <%--
   Created by IntelliJ IDEA.
   User: thidas
@@ -74,7 +74,7 @@
     try {
         InitialContext ic = new InitialContext();
         TransactionService transactionService = (TransactionService) ic.lookup("lk.thidas.app.core.service.TransactionService");
-        List<ScheduleHistory> scheduledList = transactionService.allScheduledRecordsByUserName(request.getUserPrincipal().getName());
+        List<ScheduleHistoryDTO> scheduledList = transactionService.allScheduledRecordsByUserName(request.getUserPrincipal().getName());
 
         CustomerService customerService = (CustomerService) ic.lookup("lk.thidas.app.core.service.CustomerService");
         Customer customer = customerService.getCustomerByUsername(request.getUserPrincipal().getName());

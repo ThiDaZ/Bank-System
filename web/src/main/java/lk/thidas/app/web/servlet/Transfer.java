@@ -6,7 +6,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lk.thidas.app.core.dto.Receipt;
+import lk.thidas.app.core.dto.ReceiptDTO;
 import lk.thidas.app.core.exception.AccountNotFoundException;
 import lk.thidas.app.core.exception.InsufficientFundsException;
 import lk.thidas.app.core.exception.TransferFailedException;
@@ -41,7 +41,7 @@ public class Transfer extends HttpServlet {
         System.out.println("Amount: " + amount);
 
         try {
-            Receipt receipt = transactionService.transferMoney(fromAccount, toAccount, amount);
+            ReceiptDTO receipt = transactionService.transferMoney(fromAccount, toAccount, amount);
             System.out.println("Transaction Completed");
             req.getSession().setAttribute("receipt", receipt);
             resp.sendRedirect(req.getContextPath() + "/user/transaction-success.jsp");

@@ -1,15 +1,15 @@
 package lk.thidas.app.core.dto;
 
-public class Receipt {
+public class ReceiptDTO {
     private Long receiptId;
     private String recipient;
     private String accountNumber;
     private double amount;
 
-    public Receipt() {
+    public ReceiptDTO() {
     }
 
-    public Receipt(Long receiptId, String recipient, String accountNumber, double amount) {
+    public ReceiptDTO(Long receiptId, String recipient, String accountNumber, double amount) {
         this.receiptId = receiptId;
         this.recipient = recipient;
         this.accountNumber = accountNumber;
