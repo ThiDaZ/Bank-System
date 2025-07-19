@@ -19,6 +19,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Core Bank Schedule Transfer</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/assets/images/bank-logo.png"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap"
           rel="stylesheet"/>
@@ -44,7 +45,6 @@
             --theme-error-background: #fde8e8;
             --theme-error-text: #b91c1c;
             --theme-error-border: #fecaca;
-
         }
 
         body {
