@@ -1,10 +1,7 @@
 package lk.thidas.app.ejb.bean;
 
 import jakarta.annotation.security.RolesAllowed;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
-import jakarta.ejb.TransactionAttribute;
-import jakarta.ejb.TransactionAttributeType;
+import jakarta.ejb.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
@@ -137,12 +134,17 @@ public class AccountSessionBean implements AccountService {
     @RolesAllowed({"ADMIN"})
     @Override
     public void changeStatusAccount(Long id, AccountStatus accountStatus) {
-        Account account = em.find(Account.class, id);
-        if (account != null) {
-            account.setAccountStatus(accountStatus);
-            em.merge(account);
-        } else {
-            throw new AccountNotFoundException("Account not found with account number: " + id);
+        try{
+            Account account = em.find(Account.class, id);
+            if (account != null) {
+                account.setAccountStatus(accountStatus);
+                em.merge(account);
+            } else {
+                throw new AccountNotFoundException("Account not found with account number: " + id);
+            }
+        } catch (EJBAccessException e) {
+            logger.warning("Access denied to change account status: " + e.getMessage());
+            throw new EJBAccessException("Access denied to change account status: " + e.getMessage());
         }
     }
 
@@ -165,20 +167,17 @@ public class AccountSessionBean implements AccountService {
 
     @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
-    public void debitAccount(String accountNum, double amount) throws InsufficientFundsException, AccountNotFoundException {
+    public void debitAccount(String accountNum, double amount)
+            throws InsufficientFundsException, AccountNotFoundException {
         logger.info("Debiting account: " + accountNum + " with amount: " + amount);
         Account account = findAccountByNum(accountNum);
-
         double currentBalance = account.getBalance();
-
         if (amount > currentBalance) {
             logger.warning("Insufficient funds for account: " + accountNum);
             throw new InsufficientFundsException("Insufficient funds for account: " + accountNum);
         }
-
         account.setBalance(currentBalance - amount);
         em.merge(account);
-
         logger.info("Account debited successfully");
     }
 

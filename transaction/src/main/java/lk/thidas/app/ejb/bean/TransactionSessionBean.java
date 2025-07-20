@@ -1,5 +1,6 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -219,20 +220,22 @@ public class TransactionSessionBean implements TransactionService {
     @RolesAllowed({"CUSTOMER"})
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     @Override
-    public ReceiptDTO transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
-
+    public ReceiptDTO transferMoney(String fromAccountNum, String toAccountNum, double amount)
+            throws AccountNotFoundException, InsufficientFundsException {
         if (fromAccountNum == null || toAccountNum == null || fromAccountNum.isBlank() || toAccountNum.isBlank()) {
             throw new IllegalArgumentException("Account numbers must not be null or empty");
         }
-
         if (amount <= 0) {
             throw new IllegalArgumentException("Transfer amount must be positive");
         }
-        logger.info("Initiating transfer from " + fromAccountNum + " to " + toAccountNum + " amount: " + amount);
+        logger.info("Initiating transfer from "
+                + fromAccountNum + " to " + toAccountNum
+                + " amount: " + amount);
 
         Account accountFrom = accountService.findAccountByNum(fromAccountNum);
         Account accountTo = accountService.findAccountByNum(toAccountNum);
 
+        //calling account service for debit and credit amount
         accountService.debitAccount(fromAccountNum, amount);
         accountService.creditAccount(toAccountNum, amount);
 
@@ -246,7 +249,8 @@ public class TransactionSessionBean implements TransactionService {
 
         em.persist(trx);
 
-        String recipient = accountTo.getCustomer().getFirstName() + " " + accountTo.getCustomer().getLastName();
+        String recipient = accountTo.getCustomer().getFirstName() + " "
+                + accountTo.getCustomer().getLastName();
 
         ReceiptDTO receipt = new ReceiptDTO();
         receipt.setReceiptId(trx.getId());
@@ -261,7 +265,6 @@ public class TransactionSessionBean implements TransactionService {
     @RolesAllowed({"CUSTOMER"})
     @Override
     public void scheduleTransfer(Account fromAccount, Account toAccount, double amount) {
-
         if (amount <= 0) {
             throw new IllegalArgumentException("Transfer amount must be positive");
         }
@@ -278,7 +281,6 @@ public class TransactionSessionBean implements TransactionService {
 
         em.persist(trx);
         logger.info("Scheduled Transfer successful and transaction recorded.");
-
     }
 
     @Override
@@ -314,7 +316,7 @@ public class TransactionSessionBean implements TransactionService {
         }
     }
 
-    @RolesAllowed({"CUSTOMER", "ADMIN"})
+    @PermitAll
     @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public void depositMoney(String accountNum, double amount) throws AccountNotFoundException {
