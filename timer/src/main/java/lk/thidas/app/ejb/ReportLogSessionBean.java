@@ -1,5 +1,6 @@
 package lk.thidas.app.ejb;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -18,6 +19,7 @@ public class ReportLogSessionBean implements ReportLogService {
     @PersistenceContext
     private EntityManager em;
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public ReportLog getLatestTransactionCountReport() {
         try {
@@ -33,6 +35,7 @@ public class ReportLogSessionBean implements ReportLogService {
         }
     }
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public ReportLog getLatestScheduledTransactionsCountReport() {
         try {
@@ -48,6 +51,7 @@ public class ReportLogSessionBean implements ReportLogService {
         }
     }
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public ReportLog getLatestDailyInterestReport() {
         try {

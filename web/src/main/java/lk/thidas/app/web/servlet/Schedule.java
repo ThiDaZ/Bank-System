@@ -66,7 +66,7 @@ public class Schedule extends HttpServlet {
             schedulerTransactionService.scheduleTransaction(scheduledDateTime, toAccount, fromAccount, amount);
             System.out.println("Transaction Scheduled");
             req.getSession().setAttribute("scheduled", true);
-            resp.sendRedirect(req.getContextPath() + "/user/schedule.jsp");
+            resp.sendRedirect(req.getContextPath() + "/user/schedule-history.jsp");
         } catch (AccountNotFoundException e) {
             throw new ScheduleFailedException("Invalid account number");
         } catch (InsufficientFundsException e) {

@@ -152,12 +152,7 @@
                             <p class="mt-1 text-sm text-[var(--text-secondary)]">Transaction counts, interest
                                 calculations, and scheduled updates.</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button class="flex items-center gap-2 rounded-md border border-[var(--border-color)] bg-white px-4 py-2 text-sm font-medium text-[var(--text-primary)] shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                                <i class="material-icons text-lg text-[var(--text-secondary)]">download</i>
-                                <span>Export All</span>
-                            </button>
-                        </div>
+
                     </div>
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
                         <div class="rounded-lg border border-[var(--border-color)] bg-blue-50/50 p-5">
@@ -204,76 +199,6 @@
                             <p class="mt-4 text-xs text-[var(--text-secondary)]">As of last batch
                                 run: <%= scheduledTimeStr %>
                             </p>
-                        </div>
-                    </div>
-                    <div class="mt-8">
-                        <h4 class="text-lg font-semibold text-[var(--text-primary)] mb-4">Recent Report History</h4>
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-[var(--border-color)]">
-                                <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-                                        scope="col">Report Type
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-                                        scope="col">Date Generated
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]"
-                                        scope="col">Status
-                                    </th>
-                                    <th class="relative px-6 py-3" scope="col">
-                                        <span class="sr-only">Actions</span>
-                                    </th>
-                                </tr>
-                                </thead>
-                                <tbody class="divide-y divide-[var(--border-color)] bg-white">
-                                <tr>
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-[var(--text-primary)]">
-                                        Monthly Statement Run
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-[var(--text-secondary)]">
-                                        2023-10-01 02:00 UTC
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4">
-                                        <span class="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold leading-5 text-green-800">Completed</span>
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                                        <a class="text-[var(--primary-color)] hover:text-opacity-80"
-                                           href="#">Download</a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-[var(--text-primary)]">
-                                        Daily Transaction Log
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-[var(--text-secondary)]">
-                                        2023-10-26 08:00 UTC
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4">
-                                        <span class="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold leading-5 text-green-800">Completed</span>
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                                        <a class="text-[var(--primary-color)] hover:text-opacity-80"
-                                           href="#">Download</a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-[var(--text-primary)]">
-                                        Quarterly Interest Calculation
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-[var(--text-secondary)]">
-                                        2023-09-30 04:00 UTC
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4">
-                                        <span class="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold leading-5 text-green-800">Completed</span>
-                                    </td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                                        <a class="text-[var(--primary-color)] hover:text-opacity-80"
-                                           href="#">Download</a>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
                         </div>
                     </div>
                 </div>
