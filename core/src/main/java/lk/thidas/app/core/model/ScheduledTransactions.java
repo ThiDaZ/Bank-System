@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @Table(name = "scheduled_transactions")
 @NamedQueries({
         @NamedQuery(name = "ScheduledTransactions.findByAccount", query = "SELECT s FROM ScheduledTransactions s WHERE s.account = :account"),
+        @NamedQuery(name = "ScheduledTransactions.countTodayScheduledTransactions", query = "SELECT COUNT(s) FROM ScheduledTransactions s WHERE s.scheduledStatus = :scheduledStatus"),
 })
 public class ScheduledTransactions implements Serializable {
 

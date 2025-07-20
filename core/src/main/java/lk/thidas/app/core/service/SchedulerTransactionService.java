@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 @Remote
 public interface SchedulerTransactionService {
+    Long getTodayScheduledTransactionsCount();
     void scheduleTransaction(LocalDateTime date, String toAccount, String fromAccount, double amount);
     void addScheduledRecord(ScheduledTransactions scheduledTransactions);
 }

@@ -1,5 +1,6 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
@@ -38,6 +39,7 @@ public class TransactionSessionBean implements TransactionService {
 
     private static final Logger logger = Logger.getLogger(TransactionSessionBean.class.getName());
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public List<TransactionFullHistoryDTO> allTransactionsRecords() {
 
@@ -122,7 +124,6 @@ public class TransactionSessionBean implements TransactionService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         return dateTime.format(formatter);
     }
-
 
     @Override
     public List<TransactionHistoryDTO> allTransactionsRecordsByUserName(String username) {
@@ -215,7 +216,8 @@ public class TransactionSessionBean implements TransactionService {
         return scheduledRecordsList;
     }
 
-
+    @RolesAllowed({"CUSTOMER"})
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     @Override
     public ReceiptDTO transferMoney(String fromAccountNum, String toAccountNum, double amount) throws AccountNotFoundException, InsufficientFundsException {
 
@@ -256,6 +258,7 @@ public class TransactionSessionBean implements TransactionService {
         return receipt;
     }
 
+    @RolesAllowed({"CUSTOMER"})
     @Override
     public void scheduleTransfer(Account fromAccount, Account toAccount, double amount) {
 
@@ -279,7 +282,7 @@ public class TransactionSessionBean implements TransactionService {
     }
 
     @Override
-    public void addInterest(Account account, InterestType interestType) throws AccountNotFoundException {
+    public double addInterest(Account account, InterestType interestType) throws AccountNotFoundException {
         if (account.getAccountStatus() == AccountStatus.ACTIVE) {
             if (account.getBalance() > 0) {
                 ;
@@ -300,14 +303,18 @@ public class TransactionSessionBean implements TransactionService {
 
 
                 logger.info("Interest added to account: " + account.getAccountNumber() + " with amount: " + interest);
+                return interest;
             } else {
                 logger.warning("Account balance is zero, no interest will be added.");
+                return 0.0;
             }
         } else {
             logger.warning("Account inactive: " + account.getAccountNumber());
+            return 0.0;
         }
     }
 
+    @RolesAllowed({"CUSTOMER", "ADMIN"})
     @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public void depositMoney(String accountNum, double amount) throws AccountNotFoundException {

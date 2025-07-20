@@ -1,5 +1,6 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.*;
 import lk.thidas.app.core.dto.AccountRegisterDTO;
 import lk.thidas.app.core.exception.AccountCreateException;
@@ -23,6 +24,7 @@ public class AccountRegistrationBean implements AccountRegistrationService {
     @EJB
     private UserService userService;
 
+    @RolesAllowed({"ADMIN"})
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     @Override
     public Account registerNewAccount(AccountRegisterDTO accountRegisterDTO) throws AccountCreateException {

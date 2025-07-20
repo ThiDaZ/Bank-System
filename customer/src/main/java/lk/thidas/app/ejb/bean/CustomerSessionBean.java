@@ -1,5 +1,6 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityManager;
@@ -41,13 +42,13 @@ public class CustomerSessionBean implements CustomerService {
         return null;
     }
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public Customer createCustomer(User user, String firstName, String lastName, String address, String mobile, String email) {
 
         if (user == null || firstName == null || lastName == null || address == null || mobile == null || email == null) {
             throw new AccountCreateException("User, first name, last name, address, mobile and email cannot be null");
         }
-
 
         Customer customer = new Customer();
         customer.setFirstName(firstName);
@@ -69,11 +70,13 @@ public class CustomerSessionBean implements CustomerService {
     }
 
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public void updateCustomer(Customer customer) {
         em.merge(customer);
     }
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public void deleteCustomer(Long id) {
         em.remove(em.find(Customer.class, id));

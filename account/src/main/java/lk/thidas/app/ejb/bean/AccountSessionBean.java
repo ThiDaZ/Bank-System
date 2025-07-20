@@ -1,5 +1,6 @@
 package lk.thidas.app.ejb.bean;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
@@ -94,6 +95,7 @@ public class AccountSessionBean implements AccountService {
         return accountListDTOS;
     }
 
+    @RolesAllowed({"ADMIN"})
     @TransactionAttribute(TransactionAttributeType.MANDATORY)
     @Override
     public Account createAccount(Customer customer, double openingBalance) throws AccountNotFoundException {
@@ -126,11 +128,13 @@ public class AccountSessionBean implements AccountService {
         }
     }
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public void updateAccount(Account account) {
         em.merge(account);
     }
 
+    @RolesAllowed({"ADMIN"})
     @Override
     public void changeStatusAccount(Long id, AccountStatus accountStatus) {
         Account account = em.find(Account.class, id);

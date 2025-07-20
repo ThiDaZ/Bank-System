@@ -20,7 +20,7 @@ public interface TransactionService {
      List<ScheduleHistoryDTO> allScheduledRecordsByUserName(String username);
      ReceiptDTO transferMoney(String fromAccountNum, String toAccountNum, double amount);
      void scheduleTransfer(Account fromAccount, Account toAccount, double amount);
-     void addInterest(Account account, InterestType interestType) throws AccountNotFoundException;
+     double addInterest(Account account, InterestType interestType) throws AccountNotFoundException;
      void depositMoney(String accountNum, double amount);
 
 }
