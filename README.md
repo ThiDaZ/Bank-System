@@ -45,6 +45,7 @@ Rather than putting everything into one WAR file, the project is split into sepa
 - **Automated Midnight Jobs (`@Schedule`):**
   - `InterestSchedulerBean` calculates daily savings interest (`balance * (annualRate / 100 / 365)`) for all active accounts at `00:00` and saves a report.
   - `TimerSessionBean` logs daily transaction and scheduled-transfer counts at `00:00` for the admin dashboard.
+- **Password Hashing:** `PasswordHasher` stores salted PBKDF2 hashes (HMAC-SHA256, 600,000 iterations) and login checks them in constant time. Users saved by older versions with plain-text passwords can't sign in until their password is replaced with a hash.
 - **Role-Based Security:** Uses a custom Jakarta Security `HttpAuthenticationMechanism` (`AuthMechanism`) and `IdentityStore` (`AppIdentityStore`), URL constraints in `web.xml`, `@RolesAllowed` on EJB methods, and a filter (`LoginPageBlocker`) to redirect logged-in users away from the login screen.
 
 ---
@@ -95,10 +96,14 @@ Bank-System/
 4. **Deploy & seed starter data:**
    - Deploy `ear/target/bank-ear.ear` to your server (context root: `/bank`).
    - Hibernate (`hbm2ddl.auto=update`) will generate the tables on startup.
-   - Insert an admin login and a savings interest rate so you can sign in and test:
+   - Passwords are stored as salted PBKDF2 hashes, so create a hash for the admin password first (it asks for the password):
+     ```bash
+     java -cp core/target/bank-core.jar lk.thidas.app.core.util.PasswordHasher
+     ```
+   - Insert an admin login with that hash and a savings interest rate so you can sign in and test:
      ```sql
      INSERT INTO users (username, password, userRole, userStatus)
-     VALUES ('admin', 'admin123', 'ADMIN', 'ACTIVE');
+     VALUES ('admin', '<paste the hash here>', 'ADMIN', 'ACTIVE');
 
      INSERT INTO interest_rates (rate, interestType)
      VALUES (4.75, 'SAVINGS');
