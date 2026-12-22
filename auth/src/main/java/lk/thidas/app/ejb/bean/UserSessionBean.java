@@ -9,11 +9,15 @@ import jakarta.persistence.PersistenceContext;
 import lk.thidas.app.core.exception.AccountCreateException;
 import lk.thidas.app.core.model.User;
 import lk.thidas.app.core.service.UserService;
+import lk.thidas.app.core.util.PasswordHasher;
 
 import java.util.logging.Logger;
 
 @Stateless
 public class UserSessionBean implements UserService {
+
+    // Checked when the username does not exist, so a login takes the same time either way.
+    private static final String UNKNOWN_USER_HASH = PasswordHasher.hash("unknown-user");
 
     @PersistenceContext
     private EntityManager em;
@@ -44,7 +48,7 @@ public class UserSessionBean implements UserService {
 
         User user = new User();
         user.setUsername(username);
-        user.setPassword(password);
+        user.setPassword(PasswordHasher.hash(password));
 
         try {
             em.persist(user);
@@ -70,11 +74,13 @@ public class UserSessionBean implements UserService {
 
     @Override
     public boolean validateUser(String username, String password) {
-        User user = em.createNamedQuery("User.findByUsernameAndPassword", User.class)
+        User user = em.createNamedQuery("User.findByUsername", User.class)
                 .setParameter("username", username)
-                .setParameter("password", password)
-                .getSingleResult();
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
 
-        return user != null;
+        boolean passwordMatches = PasswordHasher.verify(password, user != null ? user.getPassword() : UNKNOWN_USER_HASH);
+        return user != null && passwordMatches;
     }
 }
